@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Robotik Kol — Canlı Mühendislik ve 3B Kinematik Paneli</title>
+  <title>Robotic Arm — Live Engineering &amp; 3D Kinematics Dashboard</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -63,7 +63,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Üst Başlık Çubuğu -->
+  <!-- Top Header Bar -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -71,116 +71,116 @@
           <i data-lucide="cpu" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotik Kol — Canlı Mühendislik Paneli</h1>
-          <p class="text-xs text-slate-400 truncate">Metehan &amp; Kenan • Google Sheets Headless CMS + 3B DH Kinematik</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotic Arm — Live Engineering Dashboard</h1>
+          <p class="text-xs text-slate-400 truncate">Metehan &amp; Kenan • Google Sheets Headless CMS + 3D DH Kinematics</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <div id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="syncText">Bağlanıyor...</span>
+          <span id="syncText">Connecting...</span>
         </div>
         <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Yenile</span>
+          <span>Refresh</span>
         </button>
         <button id="openApiModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
           <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">API Ayarı</span>
+          <span class="hidden sm:inline">API Settings</span>
         </button>
       </div>
     </div>
 
-    <!-- Sekme Çubuğu -->
+    <!-- Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto" role="tablist">
       <button type="button" role="tab" aria-selected="true" data-tab="sim" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
         <i data-lucide="box" class="w-4 h-4"></i>
-        <span>3B Simülatör &amp; Özet</span>
+        <span>3D Simulator &amp; Overview</span>
       </button>
       <button type="button" role="tab" aria-selected="false" data-tab="torque" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
         <i data-lucide="gauge" class="w-4 h-4"></i>
-        <span>Tork Analizi</span>
+        <span>Torque Analysis</span>
       </button>
       <button type="button" role="tab" aria-selected="false" data-tab="bom" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-        <span>Malzeme Listesi (BOM)</span>
+        <span>Bill of Materials (BOM)</span>
       </button>
       <button type="button" role="tab" aria-selected="false" data-tab="specs" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
         <i data-lucide="sliders" class="w-4 h-4"></i>
-        <span>Araç &amp; Proje Ölçüleri</span>
+        <span>Chassis &amp; Project Specs</span>
       </button>
     </div>
   </header>
 
-  <!-- Ana İçerik -->
+  <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- Üst KPI Kartları (Her zaman görünür) -->
+    <!-- Top KPI Summary Row -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiGrid">
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
         <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Değişken Şasi</span>
+          <span>Variable Chassis</span>
           <i data-lucide="maximize-2" class="w-4 h-4 text-sky-400"></i>
         </div>
         <div id="kpiChassis" class="text-xl sm:text-2xl font-bold text-slate-50">30×30 cm</div>
-        <div id="kpiChassisSub" class="text-xs text-slate-400 mt-1">Açık: 42 cm • Montaj: 12 cm</div>
+        <div id="kpiChassisSub" class="text-xs text-slate-400 mt-1">Expanded: 42 cm • Mount: 12 cm</div>
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
         <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Kol Mimarisi &amp; Yük</span>
+          <span>Arm Architecture &amp; Load</span>
           <i data-lucide="git-branch" class="w-4 h-4 text-indigo-400"></i>
         </div>
-        <div id="kpiDof" class="text-xl sm:text-2xl font-bold text-slate-50">4 DOF + Tutucu</div>
-        <div id="kpiDofSub" class="text-xs text-slate-400 mt-1">Hedef yük: 250 g • Besleme: 6 V</div>
+        <div id="kpiDof" class="text-xl sm:text-2xl font-bold text-slate-50">4 DOF + Gripper</div>
+        <div id="kpiDofSub" class="text-xs text-slate-400 mt-1">Target payload: 250 g • Supply: 6 V</div>
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
         <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Tork Yeterliliği</span>
+          <span>Torque Status</span>
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
         </div>
-        <div id="kpiTorque" class="text-xl sm:text-2xl font-bold text-emerald-400">4 / 4 YETERLI</div>
-        <div id="kpiTorqueSub" class="text-xs text-slate-400 mt-1">En kritik: Omuz (%89.3) • 1.5×</div>
+        <div id="kpiTorque" class="text-xl sm:text-2xl font-bold text-emerald-400">4 / 4 PASS</div>
+        <div id="kpiTorqueSub" class="text-xs text-slate-400 mt-1">Critical: Shoulder (89.3%) • 1.5×</div>
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
         <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Tahmini BOM Maliyeti</span>
+          <span>Estimated BOM Cost</span>
           <i data-lucide="wallet" class="w-4 h-4 text-amber-400"></i>
         </div>
-        <div id="kpiCost" class="text-xl sm:text-2xl font-bold text-slate-50">2.525 ₺</div>
-        <div id="kpiCostSub" class="text-xs text-slate-400 mt-1">7 kalem • 9 adet parça</div>
+        <div id="kpiCost" class="text-xl sm:text-2xl font-bold text-slate-50">2,525 ₺</div>
+        <div id="kpiCostSub" class="text-xs text-slate-400 mt-1">7 items • 9 total units</div>
       </div>
     </section>
 
-    <!-- SEKME 1: 3B SİMÜLATÖR & DH KİNEMATİK -->
+    <!-- TAB 1: 3D SIMULATOR & DH KINEMATICS -->
     <section id="panel-sim" class="space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- 3B Sahne -->
+        <!-- 3D Viewport -->
         <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
           <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-              <h2 class="text-sm font-semibold text-slate-100">3B Robotik Kol &amp; Değişken Şasi Simülatörü</h2>
+              <h2 class="text-sm font-semibold text-slate-100">3D Robotic Arm &amp; Variable-Geometry Chassis</h2>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button id="toggleChassisBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition">
                 <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
-                <span id="chassisBtnLabel">Şasi: Kapalı (30 cm)</span>
+                <span id="chassisBtnLabel">Chassis: Closed (30 cm)</span>
               </button>
               <button id="toggleAnimBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
                 <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                <span id="animBtnLabel">Demo Animasyon</span>
+                <span id="animBtnLabel">Demo Animation</span>
               </button>
             </div>
           </div>
 
           <div class="relative w-full h-[380px] sm:h-[460px] bg-slate-950" id="viewport3d">
-            <!-- Anlık FK Telemetri Kutusu -->
+            <!-- Live Forward Kinematics Readout -->
             <div class="absolute top-3 left-3 z-10 bg-slate-950/85 backdrop-blur border border-slate-800 rounded-xl px-3 py-2 text-xs pointer-events-none">
-              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Uç İşlevci (İleri Kinematik)</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">End-Effector (Forward Kinematics)</div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1 font-mono">
                 <div><span class="text-rose-400">X:</span> <span id="fkX" class="text-slate-100 font-semibold">0</span> mm</div>
                 <div><span class="text-emerald-400">Y:</span> <span id="fkY" class="text-slate-100 font-semibold">0</span> mm</div>
@@ -189,31 +189,31 @@
               </div>
             </div>
 
-            <!-- Kamera Kontrolleri -->
+            <!-- Camera Controls -->
             <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1.5">
-              <button id="camZoomIn" type="button" title="Yakınlaştır" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center transition">
+              <button id="camZoomIn" type="button" title="Zoom In" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center transition">
                 <i data-lucide="zoom-in" class="w-4 h-4"></i>
               </button>
-              <button id="camZoomOut" type="button" title="Uzaklaştır" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center transition">
+              <button id="camZoomOut" type="button" title="Zoom Out" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center transition">
                 <i data-lucide="zoom-out" class="w-4 h-4"></i>
               </button>
-              <button id="camReset" type="button" title="Kamerayı Sıfırla" class="px-2.5 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">
+              <button id="camReset" type="button" title="Reset Camera" class="px-2.5 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">Sıfırla</span>
+                <span class="hidden sm:inline">Reset</span>
               </button>
             </div>
 
             <div class="absolute bottom-3 left-3 z-10 text-[11px] text-slate-400 bg-slate-950/75 px-2.5 py-1 rounded-md border border-slate-800/80 pointer-events-none">
-              Sürükle: Döndür • Tekerlek: Yakınlaştır
+              Drag: Orbit • Scroll: Zoom
             </div>
           </div>
         </div>
 
-        <!-- Eklem Kontrol Paneli -->
+        <!-- Joint Angle Controls -->
         <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-slate-100">Eklem Açı Kontrolleri</h2>
+              <h2 class="text-sm font-semibold text-slate-100">Joint Angle Controls</h2>
               <span class="text-[11px] text-slate-400">Kinematik_DH</span>
             </div>
 
@@ -221,39 +221,42 @@
           </div>
 
           <div class="pt-3 border-t border-slate-800 space-y-2.5">
-            <div class="text-xs text-slate-400 font-medium">Hızlı Pozlar</div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 font-medium">Quick Poses</span>
+              <span id="poseStatusText" class="text-[11px] text-sky-400 font-medium">Default</span>
+            </div>
             <div class="grid grid-cols-3 gap-2">
-              <button id="poseDefaultBtn" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Varsayılan</button>
-              <button id="poseHorizontalBtn" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">Yatay (Max)</button>
-              <button id="poseFoldedBtn" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Toplanmış</button>
+              <button id="poseDefaultBtn" data-pose="default" type="button" class="pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition">Default</button>
+              <button id="poseHorizontalBtn" data-pose="horizontal" type="button" class="pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition">Horizontal (Max)</button>
+              <button id="poseFoldedBtn" data-pose="folded" type="button" class="pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition">Folded</button>
             </div>
             <div id="massSummaryBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs flex items-center justify-between">
-              <span class="text-slate-400">Toplam Kol + Motor Kütlesi</span>
+              <span class="text-slate-400">Total Arm + Motor Mass</span>
               <span id="totalArmMass" class="font-mono font-semibold text-sky-300">445 g</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- DH Parametreleri Tablosu -->
+      <!-- DH Parameters Table -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-slate-100">Denavit-Hartenberg (DH) Parametre Tablosu</h3>
-          <span class="text-xs text-slate-400">Kaynak: <code class="text-sky-400">Kinematik_DH</code></span>
+          <h3 class="text-sm font-semibold text-slate-100">Denavit-Hartenberg (DH) Parameter Table</h3>
+          <span class="text-xs text-slate-400">Source: <code class="text-sky-400">Kinematik_DH</code></span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
               <tr>
                 <th class="px-4 py-2.5">#</th>
-                <th class="px-4 py-2.5">Eklem</th>
-                <th class="px-4 py-2.5">Tip</th>
+                <th class="px-4 py-2.5">Joint</th>
+                <th class="px-4 py-2.5">Type</th>
                 <th class="px-4 py-2.5 text-right">a (mm)</th>
                 <th class="px-4 py-2.5 text-right">α (°)</th>
                 <th class="px-4 py-2.5 text-right">d (mm)</th>
                 <th class="px-4 py-2.5 text-right">θ Min / Max (°)</th>
-                <th class="px-4 py-2.5 text-right">Anlık θ (°)</th>
-                <th class="px-4 py-2.5 text-right">Uzuv / Motor (g)</th>
+                <th class="px-4 py-2.5 text-right">Live θ (°)</th>
+                <th class="px-4 py-2.5 text-right">Link / Motor (g)</th>
               </tr>
             </thead>
             <tbody id="dhTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
@@ -262,83 +265,83 @@
       </div>
     </section>
 
-    <!-- SEKME 2: TORK ANALİZİ -->
+    <!-- TAB 2: TORQUE ANALYSIS -->
     <section id="panel-torque" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Tork Karşılaştırma Grafiği -->
+        <!-- Torque Comparison Chart -->
         <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h2 class="text-sm sm:text-base font-semibold text-slate-100">Eklem Torku vs. Motor Kapasitesi</h2>
-              <p class="text-xs text-slate-400">Hesaplanan statik tork, güvenlik katsayılı tork ve seçilen motor limiti (kg·cm)</p>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-100">Joint Torque vs. Motor Capacity</h2>
+              <p class="text-xs text-slate-400">Static torque, factored torque, and selected motor rating (kg·cm)</p>
             </div>
-            <span id="torqueModeBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">Sheets Referans</span>
+            <span id="torqueModeBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">Sheets Baseline</span>
           </div>
           <div class="relative h-72">
             <canvas id="torqueChart"></canvas>
           </div>
         </div>
 
-        <!-- Canlı What-If Senaryo Testi -->
+        <!-- Live What-If Scenario Tester -->
         <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm sm:text-base font-semibold text-slate-100">What-If Yük &amp; Güvenlik Testi</h2>
-              <button id="resetWhatIfBtn" type="button" class="text-xs text-sky-400 hover:text-sky-300 font-medium">Sheets'e Sıfırla</button>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-100">What-If Payload &amp; Safety Test</h2>
+              <button id="resetWhatIfBtn" type="button" class="text-xs text-sky-400 hover:text-sky-300 font-medium">Reset to Sheets</button>
             </div>
-            <p class="text-xs text-slate-400">Taşınacak yükü veya güvenlik katsayısını değiştirerek hangi motorun ne zaman yetersiz kalacağını canlı test et.</p>
+            <p class="text-xs text-slate-400">Adjust target payload or safety factor to test when each joint exceeds its selected servo rating.</p>
 
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <span class="text-slate-300">Ek Yük Değişimi (Hedef Yüke Göre)</span>
-                <span id="whatIfLoadVal" class="font-mono font-semibold text-sky-300">250 g (Baz)</span>
+                <span class="text-slate-300">Simulated Payload</span>
+                <span id="whatIfLoadVal" class="font-mono font-semibold text-sky-300">250 g (Base)</span>
               </div>
               <input id="whatIfLoadSlider" type="range" min="0" max="600" step="25" value="250" class="w-full" />
               <div class="flex justify-between text-[11px] text-slate-500">
                 <span>0 g</span>
-                <span>250 g (Hedef)</span>
+                <span>250 g (Target)</span>
                 <span>600 g</span>
               </div>
             </div>
 
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <span class="text-slate-300">Güvenlik Katsayısı</span>
+                <span class="text-slate-300">Safety Factor</span>
                 <span id="whatIfSfVal" class="font-mono font-semibold text-amber-300">1.50×</span>
               </div>
               <input id="whatIfSfSlider" type="range" min="1.0" max="2.5" step="0.1" value="1.5" class="w-full" />
               <div class="flex justify-between text-[11px] text-slate-500">
                 <span>1.0×</span>
-                <span>1.5× (Hedef)</span>
+                <span>1.5× (Target)</span>
                 <span>2.5×</span>
               </div>
             </div>
           </div>
 
           <div id="whatIfAlertBox" class="rounded-xl p-3.5 text-xs border bg-emerald-500/10 border-emerald-500/30 text-emerald-200">
-            Tüm eklemler mevcut güvenlik katsayısı altında seçilen motor tork sınırları içinde.
+            All joints remain within selected motor torque limits under the current safety factor.
           </div>
         </div>
       </div>
 
-      <!-- Tork Detay Tablosu -->
+      <!-- Torque Detail Table -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-slate-100">Statik Tork ve Motor Yeterlilik Tablosu</h3>
-          <span class="text-xs text-slate-400">Kaynak: <code class="text-sky-400">Tork_Hesabi</code></span>
+          <h3 class="text-sm font-semibold text-slate-100">Static Torque &amp; Motor Adequacy Table</h3>
+          <span class="text-xs text-slate-400">Source: <code class="text-sky-400">Tork_Hesabi</code></span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
               <tr>
-                <th class="px-4 py-2.5">Eklem</th>
-                <th class="px-4 py-2.5 text-right">Kol (cm)</th>
-                <th class="px-4 py-2.5 text-right">Etkin Kütle (kg)</th>
-                <th class="px-4 py-2.5 text-right">Statik Tork</th>
-                <th class="px-4 py-2.5 text-right">Güvenlikli Tork</th>
-                <th class="px-4 py-2.5">Seçilen Motor</th>
-                <th class="px-4 py-2.5 w-44">Kapasite Doluluk</th>
-                <th class="px-4 py-2.5 text-center">Durum</th>
+                <th class="px-4 py-2.5">Joint</th>
+                <th class="px-4 py-2.5 text-right">Lever Arm (cm)</th>
+                <th class="px-4 py-2.5 text-right">Eff. Mass (kg)</th>
+                <th class="px-4 py-2.5 text-right">Static Torque</th>
+                <th class="px-4 py-2.5 text-right">Factored Torque</th>
+                <th class="px-4 py-2.5">Selected Motor</th>
+                <th class="px-4 py-2.5 w-44">Utilization</th>
+                <th class="px-4 py-2.5 text-center">Status</th>
               </tr>
             </thead>
             <tbody id="torqueTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
@@ -347,31 +350,31 @@
       </div>
     </section>
 
-    <!-- SEKME 3: BOM & MALİYET -->
+    <!-- TAB 3: BOM & COST -->
     <section id="panel-bom" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Kategori Dağılım Grafiği -->
+        <!-- Category Breakdown Chart -->
         <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <h2 class="text-sm sm:text-base font-semibold text-slate-100 mb-1">Kategori Maliyet Dağılımı</h2>
-            <p class="text-xs text-slate-400 mb-3">Motor, elektronik, güç ve mekanik bütçe payları</p>
+            <h2 class="text-sm sm:text-base font-semibold text-slate-100 mb-1">Cost Breakdown by Category</h2>
+            <p class="text-xs text-slate-400 mb-3">Motor, electronics, power, and mechanical budget share</p>
           </div>
           <div class="relative h-56">
             <canvas id="bomChart"></canvas>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-sm">
-            <span class="text-slate-400">Genel Toplam</span>
-            <span id="bomTotalBig" class="font-bold text-lg text-sky-400">2.525 ₺</span>
+            <span class="text-slate-400">Grand Total</span>
+            <span id="bomTotalBig" class="font-bold text-lg text-sky-400">2,525 ₺</span>
           </div>
         </div>
 
-        <!-- BOM Tablosu -->
+        <!-- BOM Table -->
         <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
           <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div id="bomCategoryFilters" class="flex items-center gap-1.5 flex-wrap"></div>
             <div class="relative w-full sm:w-56">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="bomSearchInput" type="text" placeholder="Parça ara..." class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+              <input id="bomSearchInput" type="text" placeholder="Search parts..." class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
             </div>
           </div>
 
@@ -379,13 +382,13 @@
             <table class="w-full text-left text-xs sm:text-sm">
               <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
                 <tr>
-                  <th class="px-4 py-2.5">Kod</th>
-                  <th class="px-4 py-2.5">Parça Adı</th>
-                  <th class="px-4 py-2.5">Kategori</th>
-                  <th class="px-4 py-2.5 text-center">Adet</th>
-                  <th class="px-4 py-2.5 text-right">Birim</th>
-                  <th class="px-4 py-2.5 text-right">Toplam</th>
-                  <th class="px-4 py-2.5 text-center">Durum</th>
+                  <th class="px-4 py-2.5">ID</th>
+                  <th class="px-4 py-2.5">Component</th>
+                  <th class="px-4 py-2.5">Category</th>
+                  <th class="px-4 py-2.5 text-center">Qty</th>
+                  <th class="px-4 py-2.5 text-right">Unit Price</th>
+                  <th class="px-4 py-2.5 text-right">Total</th>
+                  <th class="px-4 py-2.5 text-center">Status</th>
                   <th class="px-4 py-2.5 text-center">Link</th>
                 </tr>
               </thead>
@@ -396,13 +399,13 @@
       </div>
     </section>
 
-    <!-- SEKME 4: ARAÇ VE PROJE ÖLÇÜLERİ -->
+    <!-- TAB 4: CHASSIS & PROJECT SPECS -->
     <section id="panel-specs" class="hidden space-y-5">
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-sm sm:text-base font-semibold text-slate-100">Araç &amp; Proje Teknik Parametreleri</h2>
-            <p class="text-xs text-slate-400">Google Sheets <code class="text-sky-400">Arac_ve_Proje</code> sekmesinden otomatik çekilen sistem sınırları</p>
+            <h2 class="text-sm sm:text-base font-semibold text-slate-100">Chassis &amp; Project Parameters</h2>
+            <p class="text-xs text-slate-400">System constraints synced directly from <code class="text-sky-400">Arac_ve_Proje</code></p>
           </div>
           <span id="lastUpdatedSpecs" class="text-xs text-slate-400"></span>
         </div>
@@ -412,33 +415,33 @@
 
   </main>
 
-  <!-- API Ayarları Modalı -->
+  <!-- API Settings Modal -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-slate-100">Google Apps Script API Bağlantısı</h3>
+        <h3 class="text-base font-semibold text-slate-100">Google Apps Script API Endpoint</h3>
         <button id="closeApiModalBtn" type="button" class="text-slate-400 hover:text-slate-200">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Web paneli açıldığında bu URL'den 4 sekmeyi canlı JSON olarak çeker. Google Sheets'te bir değer değiştirdiğinde üstteki <strong>Yenile</strong> butonuna basman yeterlidir.
+        The dashboard fetches all 4 sheets as live JSON from this endpoint on load. After editing Google Sheets, click <strong>Refresh</strong> in the top bar to pull the latest values.
       </p>
       <div class="space-y-1.5">
-        <label for="apiUrlInput" class="block text-xs font-medium text-slate-300">Web Uygulaması URL'si (/exec)</label>
+        <label for="apiUrlInput" class="block text-xs font-medium text-slate-300">Web App URL (/exec)</label>
         <input id="apiUrlInput" type="url" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
       </div>
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button id="resetApiUrlBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Varsayılana Dön</button>
+        <button id="resetApiUrlBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Reset Default</button>
         <div class="flex items-center gap-2">
-          <button id="cancelApiModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">Vazgeç</button>
-          <button id="saveApiUrlBtn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">Kaydet ve Yenile</button>
+          <button id="cancelApiModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">Cancel</button>
+          <button id="saveApiUrlBtn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">Save &amp; Refresh</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Bildirimi -->
+  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-slate-100 shadow-xl">
     <span id="toastText"></span>
   </div>
@@ -446,45 +449,45 @@
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbySUhuu3f0ElefDXvT_A_7iyJstqU3pCI-Nqpo7Nylx54PNfB1Qeg_fSJurTYPLRLxKFg/exec';
 
-    // Robotik Kol - Web Veritabanı güncel yedeği (çevrimdışı veya ağ engeli durumunda anında açılır)
+    // Cached snapshot of Robotik Kol - Web Veritabanı (used if offline or blocked)
     const FALLBACK_DATA = {
       ok: true,
       meta: {
-        proje: 'Robotik Kol Projesi',
+        proje: 'Robotic Arm Project',
         spreadsheet_name: 'Robotik Kol - Web Veritabanı',
         updated_at: '2026-12-06T21:12:49.800Z'
       },
       arac_ve_proje: [
-        { parametre_id: 'arac_en_kapali', parametre_adi: 'Araç Genişliği (Kapalı)', deger: 30, birim: 'cm', kategori: 'Sasi', aciklama: 'Değişken geometrili şasinin dar konumu' },
-        { parametre_id: 'arac_en_acik', parametre_adi: 'Araç Genişliği (Açık)', deger: 42, birim: 'cm', kategori: 'Sasi', aciklama: 'Yanlara açıldığında maksimum genişlik (Temsili)' },
-        { parametre_id: 'arac_boy', parametre_adi: 'Araç Uzunluğu', deger: 30, birim: 'cm', kategori: 'Sasi', aciklama: 'RC ölçekli gövde uzunluğu' },
-        { parametre_id: 'arac_yukseklik', parametre_adi: 'Şasi Montaj Yüksekliği', deger: 12, birim: 'cm', kategori: 'Sasi', aciklama: 'Kol tabanının yerden yüksekliği (Temsili)' },
-        { parametre_id: 'kol_dof', parametre_adi: 'Serbestlik Derecesi (DOF)', deger: 4, birim: 'eksen', kategori: 'Kol', aciklama: 'Taban + Omuz + Dirsek + Bilek (Tutucu hariç)' },
-        { parametre_id: 'hedef_yuk', parametre_adi: 'Hedef Taşıma Kapasitesi', deger: 250, birim: 'gram', kategori: 'Kol', aciklama: 'Uç işlevcinin taşıyacağı maksimum yük (Temsili)' },
-        { parametre_id: 'guvenlik_katsayisi', parametre_adi: 'Tork Güvenlik Katsayısı', deger: 1.5, birim: 'katsayi', kategori: 'Hesap', aciklama: 'Motor seçiminde statik güvenlik çarpanı' },
-        { parametre_id: 'sistem_voltaj', parametre_adi: 'Sistem Besleme Voltajı', deger: 6, birim: 'V', kategori: 'Elektronik', aciklama: 'Regüleli servo besleme hattı (Temsili)' }
+        { parametre_id: 'arac_en_kapali', parametre_adi: 'Chassis Width (Closed)', deger: 30, birim: 'cm', kategori: 'Chassis', aciklama: 'Narrow width of variable-geometry chassis' },
+        { parametre_id: 'arac_en_acik', parametre_adi: 'Chassis Width (Expanded)', deger: 42, birim: 'cm', kategori: 'Chassis', aciklama: 'Maximum width when expanded laterally (Sample)' },
+        { parametre_id: 'arac_boy', parametre_adi: 'Chassis Length', deger: 30, birim: 'cm', kategori: 'Chassis', aciklama: 'RC-scale vehicle body length' },
+        { parametre_id: 'arac_yukseklik', parametre_adi: 'Chassis Mount Height', deger: 12, birim: 'cm', kategori: 'Chassis', aciklama: 'Arm base height above ground (Sample)' },
+        { parametre_id: 'kol_dof', parametre_adi: 'Degrees of Freedom (DOF)', deger: 4, birim: 'axes', kategori: 'Arm', aciklama: 'Base + Shoulder + Elbow + Wrist (excl. Gripper)' },
+        { parametre_id: 'hedef_yuk', parametre_adi: 'Target Payload Capacity', deger: 250, birim: 'g', kategori: 'Arm', aciklama: 'Maximum payload carried by end-effector (Sample)' },
+        { parametre_id: 'guvenlik_katsayisi', parametre_adi: 'Torque Safety Factor', deger: 1.5, birim: 'factor', kategori: 'Analysis', aciklama: 'Static safety multiplier for motor sizing' },
+        { parametre_id: 'sistem_voltaj', parametre_adi: 'System Supply Voltage', deger: 6, birim: 'V', kategori: 'Electronics', aciklama: 'Regulated servo power rail (Sample)' }
       ],
       kinematik_dh: [
-        { eklem_no: 1, eklem_adi: 'Taban (Base)', tip: 'Revolute', a_mm: 0, alpha_deg: 90, d_mm: 60, theta_min_deg: -90, theta_max_deg: 90, theta_varsayilan_deg: 0, uzuv_kutle_g: 40, motor_kutle_g: 55 },
-        { eklem_no: 2, eklem_adi: 'Omuz (Shoulder)', tip: 'Revolute', a_mm: 120, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 180, theta_varsayilan_deg: 45, uzuv_kutle_g: 65, motor_kutle_g: 60 },
-        { eklem_no: 3, eklem_adi: 'Dirsek (Elbow)', tip: 'Revolute', a_mm: 110, alpha_deg: 0, d_mm: 0, theta_min_deg: -135, theta_max_deg: 135, theta_varsayilan_deg: -45, uzuv_kutle_g: 55, motor_kutle_g: 55 },
-        { eklem_no: 4, eklem_adi: 'Bilek (Wrist)', tip: 'Revolute', a_mm: 60, alpha_deg: 0, d_mm: 0, theta_min_deg: -90, theta_max_deg: 90, theta_varsayilan_deg: 0, uzuv_kutle_g: 35, motor_kutle_g: 20 },
-        { eklem_no: 5, eklem_adi: 'Tutucu (Gripper)', tip: 'End-Effector', a_mm: 50, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 90, theta_varsayilan_deg: 30, uzuv_kutle_g: 45, motor_kutle_g: 15 }
+        { eklem_no: 1, eklem_adi: 'Base', tip: 'Revolute', a_mm: 0, alpha_deg: 90, d_mm: 60, theta_min_deg: -90, theta_max_deg: 90, theta_varsayilan_deg: 0, uzuv_kutle_g: 40, motor_kutle_g: 55 },
+        { eklem_no: 2, eklem_adi: 'Shoulder', tip: 'Revolute', a_mm: 120, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 180, theta_varsayilan_deg: 45, uzuv_kutle_g: 65, motor_kutle_g: 60 },
+        { eklem_no: 3, eklem_adi: 'Elbow', tip: 'Revolute', a_mm: 110, alpha_deg: 0, d_mm: 0, theta_min_deg: -135, theta_max_deg: 135, theta_varsayilan_deg: -45, uzuv_kutle_g: 55, motor_kutle_g: 55 },
+        { eklem_no: 4, eklem_adi: 'Wrist', tip: 'Revolute', a_mm: 60, alpha_deg: 0, d_mm: 0, theta_min_deg: -90, theta_max_deg: 90, theta_varsayilan_deg: 0, uzuv_kutle_g: 35, motor_kutle_g: 20 },
+        { eklem_no: 5, eklem_adi: 'Gripper', tip: 'End-Effector', a_mm: 50, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 90, theta_varsayilan_deg: 30, uzuv_kutle_g: 45, motor_kutle_g: 15 }
       ],
       tork_hesabi: [
-        { eklem_no: 2, eklem_adi: 'Omuz (Shoulder)', kol_uzunluk_cm: 34.0, toplam_etkin_kutle_kg: 0.35, hesaplanan_tork_kgcm: 11.90, guvenlikli_tork_kgcm: 17.85, secilen_motor: 'DS3218 (Temsili)', motor_tork_kgcm: 20.0, durum: 'YETERLI' },
-        { eklem_no: 3, eklem_adi: 'Dirsek (Elbow)', kol_uzunluk_cm: 22.0, toplam_etkin_kutle_kg: 0.25, hesaplanan_tork_kgcm: 5.50, guvenlikli_tork_kgcm: 8.25, secilen_motor: 'DS3218 (Temsili)', motor_tork_kgcm: 20.0, durum: 'YETERLI' },
-        { eklem_no: 4, eklem_adi: 'Bilek (Wrist)', kol_uzunluk_cm: 11.0, toplam_etkin_kutle_kg: 0.18, hesaplanan_tork_kgcm: 1.98, guvenlikli_tork_kgcm: 2.97, secilen_motor: 'MG996R (Temsili)', motor_tork_kgcm: 10.0, durum: 'YETERLI' },
-        { eklem_no: 1, eklem_adi: 'Taban (Base)', kol_uzunluk_cm: 15.0, toplam_etkin_kutle_kg: 0.20, hesaplanan_tork_kgcm: 3.00, guvenlikli_tork_kgcm: 4.50, secilen_motor: 'MG996R (Temsili)', motor_tork_kgcm: 10.0, durum: 'YETERLI' }
+        { eklem_no: 2, eklem_adi: 'Shoulder', kol_uzunluk_cm: 34.0, toplam_etkin_kutle_kg: 0.35, hesaplanan_tork_kgcm: 11.90, guvenlikli_tork_kgcm: 17.85, secilen_motor: 'DS3218 (Sample)', motor_tork_kgcm: 20.0, durum: 'PASS' },
+        { eklem_no: 3, eklem_adi: 'Elbow', kol_uzunluk_cm: 22.0, toplam_etkin_kutle_kg: 0.25, hesaplanan_tork_kgcm: 5.50, guvenlikli_tork_kgcm: 8.25, secilen_motor: 'DS3218 (Sample)', motor_tork_kgcm: 20.0, durum: 'PASS' },
+        { eklem_no: 4, eklem_adi: 'Wrist', kol_uzunluk_cm: 11.0, toplam_etkin_kutle_kg: 0.18, hesaplanan_tork_kgcm: 1.98, guvenlikli_tork_kgcm: 2.97, secilen_motor: 'MG996R (Sample)', motor_tork_kgcm: 10.0, durum: 'PASS' },
+        { eklem_no: 1, eklem_adi: 'Base', kol_uzunluk_cm: 15.0, toplam_etkin_kutle_kg: 0.20, hesaplanan_tork_kgcm: 3.00, guvenlikli_tork_kgcm: 4.50, secilen_motor: 'MG996R (Sample)', motor_tork_kgcm: 10.0, durum: 'PASS' }
       ],
       bom_malzemeler: [
-        { parca_id: 'M01', parca_adi: 'DS3218 20kg Dijital Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 450, toplam_fiyat_tl: 900, durum: 'Planlandı', tedarik_linki: 'https://ornek-link.com/ds3218', notlar: 'Omuz ve Dirsek için (Temsili)' },
-        { parca_id: 'M02', parca_adi: 'MG996R Metal Dişli Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 180, toplam_fiyat_tl: 360, durum: 'Planlandı', tedarik_linki: 'https://ornek-link.com/mg996r', notlar: 'Taban ve Bilek için (Temsili)' },
-        { parca_id: 'M03', parca_adi: 'MG90S Mikro Metal Servo', kategori: 'Motor', adet: 1, birim_fiyat_tl: 95, toplam_fiyat_tl: 95, durum: 'Planlandı', tedarik_linki: 'https://ornek-link.com/mg90s', notlar: 'Tutucu (Gripper) için (Temsili)' },
-        { parca_id: 'E01', parca_adi: 'ESP32 Geliştirme Kartı', kategori: 'Elektronik', adet: 1, birim_fiyat_tl: 260, toplam_fiyat_tl: 260, durum: 'Planlandı', tedarik_linki: 'https://ornek-link.com/esp32', notlar: 'Seri/Wi-Fi kontrol (Temsili)' },
-        { parca_id: 'E02', parca_adi: 'PCA9685 16-Kanal PWM Sürücü', kategori: 'Elektronik', adet: 1, birim_fiyat_tl: 140, toplam_fiyat_tl: 140, durum: 'Planlandı', tedarik_linki: 'https://ornek-link.com/pca9685', notlar: 'Çoklu servo kontrol kartı (Temsili)' },
-        { parca_id: 'E03', parca_adi: '6V 5A UBEC Voltaj Regülatörü', kategori: 'Güç', adet: 1, birim_fiyat_tl: 220, toplam_fiyat_tl: 220, durum: 'Planlandı', tedarik_linki: 'https://ornek-link.com/ubec', notlar: 'Servolar için harici akım beslemesi (Temsili)' },
-        { parca_id: 'K01', parca_adi: 'PLA+ Filament (3D Baskı)', kategori: 'Mekanik', adet: 1, birim_fiyat_tl: 550, toplam_fiyat_tl: 550, durum: 'Planlandı', tedarik_linki: 'https://ornek-link.com/pla', notlar: 'Uzuvlar ve montaj parçaları (Temsili)' }
+        { parca_id: 'M01', parca_adi: 'DS3218 20kg Digital Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 450, toplam_fiyat_tl: 900, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/ds3218', notlar: 'For Shoulder & Elbow (Sample)' },
+        { parca_id: 'M02', parca_adi: 'MG996R Metal Gear Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 180, toplam_fiyat_tl: 360, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/mg996r', notlar: 'For Base & Wrist (Sample)' },
+        { parca_id: 'M03', parca_adi: 'MG90S Micro Metal Servo', kategori: 'Motor', adet: 1, birim_fiyat_tl: 95, toplam_fiyat_tl: 95, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/mg90s', notlar: 'For Gripper (Sample)' },
+        { parca_id: 'E01', parca_adi: 'ESP32 Development Board', kategori: 'Electronics', adet: 1, birim_fiyat_tl: 260, toplam_fiyat_tl: 260, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/esp32', notlar: 'Serial/Wi-Fi control (Sample)' },
+        { parca_id: 'E02', parca_adi: 'PCA9685 16-Ch PWM Driver', kategori: 'Electronics', adet: 1, birim_fiyat_tl: 140, toplam_fiyat_tl: 140, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/pca9685', notlar: 'Multi-servo PWM controller (Sample)' },
+        { parca_id: 'E03', parca_adi: '6V 5A UBEC Voltage Regulator', kategori: 'Power', adet: 1, birim_fiyat_tl: 220, toplam_fiyat_tl: 220, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/ubec', notlar: 'External current supply for servos (Sample)' },
+        { parca_id: 'K01', parca_adi: 'PLA+ Filament (3D Printing)', kategori: 'Mechanics', adet: 1, birim_fiyat_tl: 550, toplam_fiyat_tl: 550, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/pla', notlar: 'Links and mounting brackets (Sample)' }
       ]
     };
 
@@ -493,19 +496,19 @@
       isLive: false,
       data: JSON.parse(JSON.stringify(FALLBACK_DATA)),
       activeTab: 'sim',
+      activePose: 'default',
       jointAngles: {},
       chassisExpanded: false,
       chassisAnimFactor: 0,
       isAnimating: false,
       animPhase: 0,
-      bomCategory: 'Tümü',
+      bomCategory: 'All',
       bomSearch: '',
       whatIfLoadG: 250,
       whatIfSf: 1.5,
       charts: { torque: null, bom: null }
     };
 
-    // Yardımcı fonksiyonlar
     function loadSavedApiUrl() {
       try {
         const saved = localStorage.getItem('robotik_kol_api_url');
@@ -547,13 +550,19 @@
     }
 
     function formatTL(val) {
-      return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Math.round(val)) + ' ₺';
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(val)) + ' ₺';
     }
 
     function getParam(id, fallback = 0) {
       const list = state.data.arac_ve_proje || [];
       const found = list.find(p => p.parametre_id === id);
       return found ? parseNum(found.deger, fallback) : fallback;
+    }
+
+    function isTorqueStatusPass(raw) {
+      const s = String(raw || '').toUpperCase();
+      if (s.includes('FAIL') || s.includes('YETERSIZ')) return false;
+      return s.includes('PASS') || s.includes('YETERLI') || s === 'OK';
     }
 
     function setSyncBadge(mode, label) {
@@ -575,26 +584,26 @@
       }
     }
 
-    // Canlı Google Sheets API Verisini Çekme
+    // Fetch live Google Sheets JSON
     async function fetchLiveData(silent = false) {
-      setSyncBadge('loading', 'Sheets çekiliyor...');
+      setSyncBadge('loading', 'Syncing Sheets...');
       try {
         const res = await fetch(state.apiUrl, { method: 'GET', redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         if (!json || json.ok === false || !Array.isArray(json.kinematik_dh)) {
-          throw new Error(json && json.error ? json.error : 'Geçersiz JSON yapısı');
+          throw new Error(json && json.error ? json.error : 'Invalid JSON structure');
         }
         state.data = json;
         state.isLive = true;
         initDefaultsFromData(false);
         renderAll();
-        setSyncBadge('live', 'Canlı Sheets Bağlı');
-        if (!silent) showToast('Google Sheets verisi canlı olarak güncellendi.');
+        setSyncBadge('live', 'Live Sheets Connected');
+        if (!silent) showToast('Live Google Sheets data synced.');
       } catch (err) {
         state.isLive = false;
-        setSyncBadge('fallback', 'Önbellek Verisi');
-        if (!silent) showToast('Canlı API bağlantısı kurulamadı; güncel yedek veri gösteriliyor.');
+        setSyncBadge('fallback', 'Cached Data');
+        if (!silent) showToast('Could not reach live API; showing cached snapshot.');
       }
     }
 
@@ -606,6 +615,7 @@
           state.jointAngles[id] = parseNum(j.theta_varsayilan_deg, 0);
         }
       });
+      if (resetAngles) state.activePose = 'default';
       state.whatIfLoadG = getParam('hedef_yuk', 250);
       state.whatIfSf = getParam('guvenlik_katsayisi', 1.5);
       const loadSlider = document.getElementById('whatIfLoadSlider');
@@ -614,7 +624,39 @@
       if (sfSlider) sfSlider.value = state.whatIfSf;
     }
 
-    // Üst KPI Kartlarını Güncelle
+    // Dynamic Quick Pose Highlighting
+    function updatePoseButtons() {
+      const labels = {
+        default: 'Default',
+        horizontal: 'Horizontal (Max)',
+        folded: 'Folded'
+      };
+      const statusEl = document.getElementById('poseStatusText');
+      if (statusEl) {
+        if (state.isAnimating) {
+          statusEl.textContent = 'Animating';
+          statusEl.className = 'text-[11px] text-emerald-400 font-medium';
+        } else if (state.activePose && labels[state.activePose]) {
+          statusEl.textContent = labels[state.activePose];
+          statusEl.className = 'text-[11px] text-sky-400 font-medium';
+        } else {
+          statusEl.textContent = 'Custom';
+          statusEl.className = 'text-[11px] text-slate-400 font-medium';
+        }
+      }
+
+      document.querySelectorAll('.pose-btn').forEach(btn => {
+        const pose = btn.getAttribute('data-pose');
+        const isSelected = !state.isAnimating && state.activePose === pose;
+        if (isSelected) {
+          btn.className = 'pose-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition bg-sky-500/20 text-sky-300 border-sky-400/60 ring-1 ring-sky-400/40';
+        } else {
+          btn.className = 'pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
+        }
+      });
+    }
+
+    // Update Top KPI Cards
     function renderKPIs() {
       const wClosed = getParam('arac_en_kapali', 30);
       const wOpen = getParam('arac_en_acik', 42);
@@ -626,10 +668,10 @@
       const volt = getParam('sistem_voltaj', 6);
 
       document.getElementById('kpiChassis').textContent = `${wClosed}×${length} cm`;
-      document.getElementById('kpiChassisSub').textContent = `Açık: ${wOpen} cm • Montaj: ${height} cm`;
+      document.getElementById('kpiChassisSub').textContent = `Expanded: ${wOpen} cm • Mount: ${height} cm`;
 
-      document.getElementById('kpiDof').textContent = `${dof} DOF + Tutucu`;
-      document.getElementById('kpiDofSub').textContent = `Hedef yük: ${loadG} g • Besleme: ${volt} V`;
+      document.getElementById('kpiDof').textContent = `${dof} DOF + Gripper`;
+      document.getElementById('kpiDofSub').textContent = `Target payload: ${loadG} g • Supply: ${volt} V`;
 
       const torkList = state.data.tork_hesabi || [];
       let okCount = 0;
@@ -638,25 +680,24 @@
         const gTork = parseNum(t.guvenlikli_tork_kgcm, 0);
         const mTork = Math.max(0.01, parseNum(t.motor_tork_kgcm, 1));
         const pct = (gTork / mTork) * 100;
-        const isOk = String(t.durum || '').toUpperCase().includes('YETERLI') && !String(t.durum || '').toUpperCase().includes('YETERSIZ');
-        if (isOk) okCount++;
-        if (!worst || pct > worst.pct) worst = { name: t.eklem_adi.split(' ')[0], pct };
+        if (isTorqueStatusPass(t.durum)) okCount++;
+        if (!worst || pct > worst.pct) worst = { name: String(t.eklem_adi || '').split(' ')[0], pct };
       });
       const kpiTorque = document.getElementById('kpiTorque');
-      kpiTorque.textContent = `${okCount} / ${torkList.length} YETERLI`;
+      kpiTorque.textContent = `${okCount} / ${torkList.length} PASS`;
       kpiTorque.className = 'text-xl sm:text-2xl font-bold ' + (okCount === torkList.length ? 'text-emerald-400' : 'text-rose-400');
       document.getElementById('kpiTorqueSub').textContent = worst
-        ? `En kritik: ${worst.name} (%${worst.pct.toFixed(1)}) • ${sf}×`
-        : `Güvenlik katsayısı: ${sf}×`;
+        ? `Critical: ${worst.name} (${worst.pct.toFixed(1)}%) • ${sf}×`
+        : `Safety factor: ${sf}×`;
 
       const bom = state.data.bom_malzemeler || [];
       const totalCost = bom.reduce((s, b) => s + parseNum(b.toplam_fiyat_tl, 0), 0);
       const totalQty = bom.reduce((s, b) => s + parseNum(b.adet, 0), 0);
       document.getElementById('kpiCost').textContent = formatTL(totalCost);
-      document.getElementById('kpiCostSub').textContent = `${bom.length} kalem • ${totalQty} adet parça`;
+      document.getElementById('kpiCostSub').textContent = `${bom.length} items • ${totalQty} total units`;
     }
 
-    // Eklem Kaydırıcılarını Oluştur
+    // Joint Sliders
     function renderJointSliders() {
       const container = document.getElementById('jointSliders');
       const dh = state.data.kinematik_dh || [];
@@ -672,7 +713,7 @@
           <div class="space-y-1">
             <div class="flex items-center justify-between text-xs">
               <span class="font-medium text-slate-200">${id}. ${j.eklem_adi}</span>
-              <span id="angleVal-${id}" class="font-mono font-semibold text-sky-300">${Math.round(val)}°${isGripper ? ' (Açıklık)' : ''}</span>
+              <span id="angleVal-${id}" class="font-mono font-semibold text-sky-300">${Math.round(val)}°${isGripper ? ' (Opening)' : ''}</span>
             </div>
             <input type="range" data-joint-id="${id}" min="${min}" max="${max}" step="1" value="${val}" class="joint-slider w-full" />
             <div class="flex justify-between text-[10px] text-slate-500 font-mono">
@@ -692,6 +733,8 @@
           const id = Number(e.target.getAttribute('data-joint-id'));
           const deg = Number(e.target.value);
           state.jointAngles[id] = deg;
+          state.activePose = null;
+          updatePoseButtons();
           updateJointDisplays();
           updateArm3D();
         });
@@ -705,7 +748,7 @@
         const val = state.jointAngles[id] || 0;
         const isGripper = String(j.tip).toLowerCase().includes('end');
         const label = document.getElementById(`angleVal-${id}`);
-        if (label) label.textContent = `${Math.round(val)}°${isGripper ? ' (Açıklık)' : ''}`;
+        if (label) label.textContent = `${Math.round(val)}°${isGripper ? ' (Opening)' : ''}`;
         const slider = document.querySelector(`.joint-slider[data-joint-id="${id}"]`);
         if (slider) slider.value = Math.round(val);
         const cell = document.getElementById(`dhCurrent-${id}`);
@@ -713,7 +756,7 @@
       });
     }
 
-    // DH Parametreleri Tablosu
+    // DH Table
     function renderDHTable() {
       const tbody = document.getElementById('dhTableBody');
       const dh = state.data.kinematik_dh || [];
@@ -737,7 +780,7 @@
     }
 
     // ========================
-    // THREE.JS 3B SİMÜLATÖR
+    // THREE.JS 3D SIMULATOR
     // ========================
     let scene, camera, renderer, armGroup, chassisGroup, leftPod, rightPod;
     let camTheta = 0.78, camPhi = 1.05, camRadius = 6.6;
@@ -761,7 +804,6 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       container.appendChild(renderer.domElement);
 
-      // Işıklar
       const ambient = new THREE.AmbientLight(0xcbd5e1, 0.75);
       scene.add(ambient);
 
@@ -773,11 +815,9 @@
       rimLight.position.set(-6, 4, -5);
       scene.add(rimLight);
 
-      // Zemin Izgarası (1 birim = 10 cm = 100 mm)
       const grid = new THREE.GridHelper(10, 20, 0x334155, 0x1e293b);
       scene.add(grid);
 
-      // Ekseni Gösteren Küçük Triad
       const axes = new THREE.AxesHelper(1.0);
       axes.position.set(-3.2, 0.02, 3.2);
       scene.add(axes);
@@ -790,7 +830,6 @@
       scene.add(armGroup);
       updateArm3D();
 
-      // Fare & Dokunmatik Orbit
       const dom = renderer.domElement;
       dom.addEventListener('pointerdown', e => {
         isDragging = true;
@@ -848,9 +887,9 @@
       if (!chassisGroup) return;
       while (chassisGroup.children.length > 0) chassisGroup.remove(chassisGroup.children[0]);
 
-      const wClosed = getParam('arac_en_kapali', 30) / 10; // 3.0
-      const length = getParam('arac_boy', 30) / 10; // 3.0
-      const mountH = getParam('arac_yukseklik', 12) / 10; // 1.2
+      const wClosed = getParam('arac_en_kapali', 30) / 10;
+      const length = getParam('arac_boy', 30) / 10;
+      const mountH = getParam('arac_yukseklik', 12) / 10;
 
       const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.5 });
       const podMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 });
@@ -858,20 +897,17 @@
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
       const rimMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.3 });
 
-      // Merkez Gövde
       const centerW = wClosed * 0.46;
       const centerGeo = new THREE.BoxGeometry(length * 0.88, 0.36, centerW);
       const centerMesh = new THREE.Mesh(centerGeo, bodyMat);
       centerMesh.position.y = Math.max(0.55, mountH - 0.35);
       chassisGroup.add(centerMesh);
 
-      // Kol Montaj Platformu
       const plateGeo = new THREE.CylinderGeometry(0.48, 0.56, 0.16, 28);
       const plateMesh = new THREE.Mesh(plateGeo, railMat);
       plateMesh.position.y = mountH - 0.08;
       chassisGroup.add(plateMesh);
 
-      // Teleskopik Açılır Raylar
       [-0.75, 0.75].forEach(xPos => {
         const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, wClosed * 1.15, 12), railMat);
         rail.rotation.x = Math.PI / 2;
@@ -879,7 +915,6 @@
         chassisGroup.add(rail);
       });
 
-      // Sol ve Sağ Açılır Yan Podlar + 4 Tekerlek
       const makePod = (side) => {
         const pod = new THREE.Group();
         const podBox = new THREE.Mesh(new THREE.BoxGeometry(length * 0.92, 0.28, 0.42), podMat);
@@ -916,13 +951,13 @@
       rightPod.position.z = offset;
     }
 
-    // Standart DH 4x4 Matris Hesabı: Rz(theta) * Tz(d) * Tx(a) * Rx(alpha)
+    // Standard DH 4x4 Matrix: Rz(theta) * Tz(d) * Tx(a) * Rx(alpha)
     function makeDHMatrix(thetaDeg, dMm, aMm, alphaDeg) {
       const th = THREE.MathUtils.degToRad(thetaDeg);
       const al = THREE.MathUtils.degToRad(alphaDeg);
       const ct = Math.cos(th), st = Math.sin(th);
       const ca = Math.cos(al), sa = Math.sin(al);
-      const a = aMm / 100; // 1 birim = 100 mm
+      const a = aMm / 100;
       const d = dMm / 100;
 
       const m = new THREE.Matrix4();
@@ -963,8 +998,6 @@
 
       let T = new THREE.Matrix4().identity();
       const originsRobot = [new THREE.Vector3(0, 0, 0)];
-      const matrices = [T.clone()];
-
       let gripperOpeningDeg = 30;
 
       dh.forEach((j, idx) => {
@@ -981,17 +1014,14 @@
 
         const pos = new THREE.Vector3(0, 0, 0).applyMatrix4(T);
         originsRobot.push(pos);
-        matrices.push(T.clone());
 
         const pPrev = robotToScene(originsRobot[idx]);
         const pCurr = robotToScene(pos);
 
-        // Eklem gövdesi
         const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(isEnd ? 0.10 : 0.15, 20, 20), jointMat);
         jointSphere.position.copy(pPrev);
         armGroup.add(jointSphere);
 
-        // Uzuv silindiri
         const mat = new THREE.MeshStandardMaterial({
           color: linkColors[idx % linkColors.length],
           metalness: 0.55,
@@ -1001,7 +1031,6 @@
         if (cyl) armGroup.add(cyl);
       });
 
-      // Uç işlevci (Gripper çeneleri + parlayan uç nokta)
       const tipRobot = originsRobot[originsRobot.length - 1];
       const tipScene = robotToScene(tipRobot);
       const prevScene = robotToScene(originsRobot[Math.max(0, originsRobot.length - 2)]);
@@ -1029,7 +1058,6 @@
       tipMarker.position.copy(tipScene);
       armGroup.add(tipMarker);
 
-      // Zemin izdüşüm çizgisi
       const dropGeo = new THREE.BufferGeometry().setFromPoints([
         tipScene,
         new THREE.Vector3(tipScene.x, 0.01, tipScene.z)
@@ -1038,7 +1066,6 @@
       dropLine.computeLineDistances();
       armGroup.add(dropLine);
 
-      // İleri Kinematik (FK) mm Okumaları
       const xMm = Math.round(tipRobot.x * 100);
       const yMm = Math.round(tipRobot.y * 100);
       const zMm = Math.round((tipRobot.z + mountY) * 100);
@@ -1081,11 +1108,13 @@
 
     function toggleAnimation(forceState) {
       state.isAnimating = typeof forceState === 'boolean' ? forceState : !state.isAnimating;
-      document.getElementById('animBtnLabel').textContent = state.isAnimating ? 'Animasyonu Durdur' : 'Demo Animasyon';
+      if (state.isAnimating) state.activePose = null;
+      document.getElementById('animBtnLabel').textContent = state.isAnimating ? 'Stop Animation' : 'Demo Animation';
+      updatePoseButtons();
     }
 
     // ========================
-    // TORK ANALİZİ & WHAT-IF
+    // TORQUE ANALYSIS & WHAT-IF
     // ========================
     function computeTorqueRows() {
       const baseLoadG = getParam('hedef_yuk', 250);
@@ -1101,7 +1130,7 @@
         const tSafe = isModified ? (tCalc * state.whatIfSf) : parseNum(t.guvenlikli_tork_kgcm, tCalc * state.whatIfSf);
         const mCap = Math.max(0.1, parseNum(t.motor_tork_kgcm, 10));
         const pct = (tSafe / mCap) * 100;
-        const durum = tSafe <= mCap ? 'YETERLI' : 'YETERSIZ';
+        const durum = tSafe <= mCap ? 'PASS' : 'FAIL';
         return {
           ...t,
           kol_uzunluk_cm: L,
@@ -1121,29 +1150,29 @@
       const { rows, isModified } = computeTorqueRows();
       const baseLoadG = getParam('hedef_yuk', 250);
 
-      document.getElementById('whatIfLoadVal').textContent = `${state.whatIfLoadG} g${state.whatIfLoadG === baseLoadG ? ' (Baz)' : ''}`;
+      document.getElementById('whatIfLoadVal').textContent = `${state.whatIfLoadG} g${state.whatIfLoadG === baseLoadG ? ' (Base)' : ''}`;
       document.getElementById('whatIfSfVal').textContent = `${state.whatIfSf.toFixed(2)}×`;
 
       const badge = document.getElementById('torqueModeBadge');
-      badge.textContent = isModified ? 'What-If Simülasyon' : 'Sheets Referans';
+      badge.textContent = isModified ? 'What-If Simulation' : 'Sheets Baseline';
       badge.className = 'px-2.5 py-1 rounded-full text-xs font-medium border ' + (isModified
         ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
         : 'bg-sky-500/15 text-sky-300 border-sky-500/30');
 
-      const failing = rows.filter(r => r.durum === 'YETERSIZ');
+      const failing = rows.filter(r => r.durum === 'FAIL');
       const alertBox = document.getElementById('whatIfAlertBox');
       if (failing.length === 0) {
         alertBox.className = 'rounded-xl p-3.5 text-xs border bg-emerald-500/10 border-emerald-500/30 text-emerald-200';
-        alertBox.textContent = `Tüm eklemler (${rows.length}/${rows.length}) ${state.whatIfLoadG} g yük ve ${state.whatIfSf.toFixed(1)}× güvenlik katsayısı ile seçilen motor limitleri içinde.`;
+        alertBox.textContent = `All joints (${rows.length}/${rows.length}) stay within selected motor ratings at ${state.whatIfLoadG} g payload and ${state.whatIfSf.toFixed(1)}× safety factor.`;
       } else {
         alertBox.className = 'rounded-xl p-3.5 text-xs border bg-rose-500/15 border-rose-500/40 text-rose-200';
-        alertBox.textContent = `Uyarı: ${failing.map(f => f.eklem_adi).join(', ')} eklemi seçilen motor torkunu aşıyor! Daha yüksek torklu servo veya daha kısa kol uzunluğu gerekli.`;
+        alertBox.textContent = `Warning: ${failing.map(f => f.eklem_adi).join(', ')} exceeds its motor torque rating. Upgrade the servo or shorten the lever arm.`;
       }
 
       const tbody = document.getElementById('torqueTableBody');
       tbody.innerHTML = rows.map(r => {
         const barColor = r.pct > 100 ? 'bg-rose-500' : (r.pct > 80 ? 'bg-amber-400' : 'bg-emerald-400');
-        const badgeCls = r.durum === 'YETERLI'
+        const badgeCls = r.durum === 'PASS'
           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
           : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
         return `
@@ -1169,18 +1198,17 @@
         `;
       }).join('');
 
-      // Chart.js Güncelle
       const ctx = document.getElementById('torqueChart');
       if (ctx && typeof Chart !== 'undefined') {
         if (state.charts.torque) state.charts.torque.destroy();
         state.charts.torque = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: rows.map(r => r.eklem_adi.split(' ')[0]),
+            labels: rows.map(r => String(r.eklem_adi || '').split(' ')[0]),
             datasets: [
-              { label: 'Statik Tork (kg·cm)', data: rows.map(r => Number(r.statik_tork.toFixed(2))), backgroundColor: '#38bdf8', borderRadius: 6 },
-              { label: 'Güvenlikli Tork (kg·cm)', data: rows.map(r => Number(r.guvenlikli_tork.toFixed(2))), backgroundColor: '#f59e0b', borderRadius: 6 },
-              { label: 'Motor Kapasitesi (kg·cm)', data: rows.map(r => Number(r.motor_tork.toFixed(2))), backgroundColor: '#334155', borderColor: '#64748b', borderWidth: 1, borderRadius: 6 }
+              { label: 'Static Torque (kg·cm)', data: rows.map(r => Number(r.statik_tork.toFixed(2))), backgroundColor: '#38bdf8', borderRadius: 6 },
+              { label: 'Factored Torque (kg·cm)', data: rows.map(r => Number(r.guvenlikli_tork.toFixed(2))), backgroundColor: '#f59e0b', borderRadius: 6 },
+              { label: 'Motor Rating (kg·cm)', data: rows.map(r => Number(r.motor_tork.toFixed(2))), backgroundColor: '#334155', borderColor: '#64748b', borderWidth: 1, borderRadius: 6 }
             ]
           },
           options: {
@@ -1199,11 +1227,12 @@
     }
 
     // ========================
-    // BOM & MALİYET
+    // BOM & COST
     // ========================
     function renderBOMSection() {
       const bom = state.data.bom_malzemeler || [];
-      const categories = ['Tümü', ...Array.from(new Set(bom.map(b => b.kategori).filter(Boolean)))];
+      const categories = ['All', ...Array.from(new Set(bom.map(b => b.kategori).filter(Boolean)))];
+      if (!categories.includes(state.bomCategory)) state.bomCategory = 'All';
 
       const filterBox = document.getElementById('bomCategoryFilters');
       filterBox.innerHTML = categories.map(cat => {
@@ -1222,18 +1251,18 @@
 
       const q = state.bomSearch.trim().toLowerCase();
       const filtered = bom.filter(b => {
-        const catOk = state.bomCategory === 'Tümü' || b.kategori === state.bomCategory;
+        const catOk = state.bomCategory === 'All' || b.kategori === state.bomCategory;
         const qOk = !q || `${b.parca_id} ${b.parca_adi} ${b.notlar} ${b.kategori}`.toLowerCase().includes(q);
         return catOk && qOk;
       });
 
       const tbody = document.getElementById('bomTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 text-xs">Filtreye uyan malzeme bulunamadı.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 text-xs">No components match your filter.</td></tr>`;
       } else {
         tbody.innerHTML = filtered.map(b => {
           const link = b.tedarik_linki && String(b.tedarik_linki).startsWith('http')
-            ? `<a href="${b.tedarik_linki}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline">Aç</a>`
+            ? `<a href="${b.tedarik_linki}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline">Open</a>`
             : `<span class="text-slate-500">—</span>`;
           return `
             <tr class="hover:bg-slate-800/40 transition">
@@ -1246,14 +1275,13 @@
               <td class="px-4 py-3 text-center font-mono">${parseNum(b.adet, 1)}</td>
               <td class="px-4 py-3 text-right font-mono text-slate-300">${formatTL(parseNum(b.birim_fiyat_tl, 0))}</td>
               <td class="px-4 py-3 text-right font-mono font-semibold text-sky-300">${formatTL(parseNum(b.toplam_fiyat_tl, 0))}</td>
-              <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${b.durum || 'Planlandı'}</span></td>
+              <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${b.durum || 'Planned'}</span></td>
               <td class="px-4 py-3 text-center text-xs">${link}</td>
             </tr>
           `;
         }).join('');
       }
 
-      // Kategori Maliyet Grafiği
       const catTotals = {};
       let grandTotal = 0;
       bom.forEach(b => {
@@ -1290,15 +1318,19 @@
     }
 
     // ========================
-    // ARAÇ & PROJE ÖLÇÜLERİ
+    // CHASSIS & PROJECT SPECS
     // ========================
     function renderSpecsSection() {
       const list = state.data.arac_ve_proje || [];
       const grid = document.getElementById('specsCardsGrid');
       const catColors = {
+        Chassis: 'text-sky-400 border-sky-500/30 bg-sky-500/10',
         Sasi: 'text-sky-400 border-sky-500/30 bg-sky-500/10',
+        Arm: 'text-indigo-400 border-indigo-500/30 bg-indigo-500/10',
         Kol: 'text-indigo-400 border-indigo-500/30 bg-indigo-500/10',
+        Analysis: 'text-amber-400 border-amber-500/30 bg-amber-500/10',
         Hesap: 'text-amber-400 border-amber-500/30 bg-amber-500/10',
+        Electronics: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
         Elektronik: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
       };
       grid.innerHTML = list.map(p => {
@@ -1319,15 +1351,16 @@
       }).join('');
 
       const upd = state.data.meta && state.data.meta.updated_at
-        ? new Date(state.data.meta.updated_at).toLocaleString('tr-TR')
+        ? new Date(state.data.meta.updated_at).toLocaleString('en-US')
         : '';
-      document.getElementById('lastUpdatedSpecs').textContent = upd ? `Son senkronizasyon: ${upd}` : '';
+      document.getElementById('lastUpdatedSpecs').textContent = upd ? `Last synced: ${upd}` : '';
     }
 
     function renderAll() {
       renderKPIs();
       renderJointSliders();
       renderDHTable();
+      updatePoseButtons();
       buildChassis3D();
       updateArm3D();
       renderTorqueSection();
@@ -1336,11 +1369,10 @@
       const wClosed = getParam('arac_en_kapali', 30);
       const wOpen = getParam('arac_en_acik', 42);
       document.getElementById('chassisBtnLabel').textContent = state.chassisExpanded
-        ? `Şasi: Açık (${wOpen} cm)`
-        : `Şasi: Kapalı (${wClosed} cm)`;
+        ? `Chassis: Expanded (${wOpen} cm)`
+        : `Chassis: Closed (${wClosed} cm)`;
     }
 
-    // Sekme Geçişi
     function switchTab(tabId) {
       state.activeTab = tabId;
       ['sim', 'torque', 'bom', 'specs'].forEach(id => {
@@ -1355,7 +1387,6 @@
       if (tabId === 'bom') renderBOMSection();
     }
 
-    // Olay Dinleyicileri
     function bindEvents() {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
@@ -1368,8 +1399,8 @@
         const wClosed = getParam('arac_en_kapali', 30);
         const wOpen = getParam('arac_en_acik', 42);
         document.getElementById('chassisBtnLabel').textContent = state.chassisExpanded
-          ? `Şasi: Açık (${wOpen} cm)`
-          : `Şasi: Kapalı (${wClosed} cm)`;
+          ? `Chassis: Expanded (${wOpen} cm)`
+          : `Chassis: Closed (${wClosed} cm)`;
       });
 
       document.getElementById('toggleAnimBtn').addEventListener('click', () => toggleAnimation());
@@ -1379,6 +1410,8 @@
         (state.data.kinematik_dh || []).forEach(j => {
           state.jointAngles[j.eklem_no] = parseNum(j.theta_varsayilan_deg, 0);
         });
+        state.activePose = 'default';
+        updatePoseButtons();
         updateJointDisplays();
         updateArm3D();
       });
@@ -1390,6 +1423,8 @@
         state.jointAngles[3] = 0;
         state.jointAngles[4] = 0;
         state.jointAngles[5] = 45;
+        state.activePose = 'horizontal';
+        updatePoseButtons();
         updateJointDisplays();
         updateArm3D();
       });
@@ -1401,6 +1436,8 @@
         state.jointAngles[3] = -125;
         state.jointAngles[4] = -70;
         state.jointAngles[5] = 10;
+        state.activePose = 'folded';
+        updatePoseButtons();
         updateJointDisplays();
         updateArm3D();
       });
@@ -1420,7 +1457,6 @@
         updateCameraPosition();
       });
 
-      // What-If Slider'ları
       document.getElementById('whatIfLoadSlider').addEventListener('input', e => {
         state.whatIfLoadG = Number(e.target.value);
         renderTorqueSection();
@@ -1437,13 +1473,11 @@
         renderTorqueSection();
       });
 
-      // BOM Arama
       document.getElementById('bomSearchInput').addEventListener('input', e => {
         state.bomSearch = e.target.value;
         renderBOMSection();
       });
 
-      // API Modal
       const modal = document.getElementById('apiModal');
       const openModal = () => {
         document.getElementById('apiUrlInput').value = state.apiUrl;
@@ -1463,7 +1497,7 @@
       document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
         const val = document.getElementById('apiUrlInput').value.trim();
         if (!val.startsWith('https://')) {
-          showToast('Lütfen geçerli bir https:// URL girin.');
+          showToast('Please enter a valid https:// URL.');
           return;
         }
         saveApiUrl(val);
