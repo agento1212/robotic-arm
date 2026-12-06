@@ -15,15 +15,31 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #020617;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(14, 165, 233, 0.14), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 92% 18%, rgba(99, 102, 241, 0.09), transparent 65%);
+      background-attachment: fixed;
       color: #f1f5f9;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(71, 85, 105, 0.9);
     }
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       height: 6px;
       border-radius: 999px;
-      background: #1e293b;
+      background: linear-gradient(90deg, #1e293b, #334155);
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
@@ -33,29 +49,67 @@
       height: 16px;
       border-radius: 50%;
       background: #38bdf8;
-      border: 2px solid #0f172a;
+      border: 2px solid #020617;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
       cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.12s ease;
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
+      transform: scale(1.16);
       background: #7dd3fc;
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.28);
     }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
-      opacity: 0.7;
+      opacity: 0.65;
+    }
+    .tab-btn {
+      position: relative;
+      transition: all 0.18s ease;
     }
     .tab-btn[aria-selected="true"] {
-      background-color: #0ea5e9;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
       color: #020617;
       font-weight: 600;
+      box-shadow: 0 4px 14px -4px rgba(14, 165, 233, 0.55);
     }
     .tab-btn[aria-selected="false"] {
       color: #cbd5e1;
     }
     .tab-btn[aria-selected="false"]:hover {
-      background-color: #1e293b;
+      background-color: rgba(30, 41, 59, 0.85);
       color: #f8fafc;
+    }
+    .panel-fade {
+      animation: panelFadeIn 0.22s ease-out;
+    }
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .matrix-bracket {
+      position: relative;
+      padding: 10px 14px;
+    }
+    .matrix-bracket::before,
+    .matrix-bracket::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 8px;
+      border: 2px solid #475569;
+      pointer-events: none;
+    }
+    .matrix-bracket::before {
+      left: 0;
+      border-right: none;
+      border-radius: 6px 0 0 6px;
+    }
+    .matrix-bracket::after {
+      right: 0;
+      border-left: none;
+      border-radius: 0 6px 6px 0;
     }
     #viewport3d canvas {
       display: block;
@@ -68,15 +122,18 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Header Bar -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/25 to-indigo-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0 shadow-inner">
           <i data-lucide="cpu" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotic Arm — Live Engineering Dashboard</h1>
-          <p class="text-xs text-slate-400 truncate">Metehan &amp; Kenan • Google Sheets Headless CMS + 3D DH Kinematics &amp; IK</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotic Arm — Live Engineering Dashboard</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v2.0</span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">Metehan &amp; Kenan • Variable-Geometry RC Platform • 3D DH Kinematics &amp; IK</p>
         </div>
       </div>
 
@@ -85,32 +142,32 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="syncText">Connecting...</span>
         </div>
-        <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+        <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700/80 transition active:scale-95">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Refresh</span>
         </button>
-        <button id="openApiModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
-          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">API Settings</span>
+        <button id="openApiModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition active:scale-95">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span class="hidden sm:inline">API &amp; Security</span>
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto" role="tablist">
-      <button type="button" role="tab" aria-selected="true" data-tab="sim" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+    <!-- Segmented Navigation Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-1.5 overflow-x-auto" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="sim" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">
         <i data-lucide="box" class="w-4 h-4"></i>
         <span>3D Simulator &amp; Overview</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="torque" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+      <button type="button" role="tab" aria-selected="false" data-tab="torque" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">
         <i data-lucide="gauge" class="w-4 h-4"></i>
         <span>Torque Analysis</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="bom" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+      <button type="button" role="tab" aria-selected="false" data-tab="bom" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">
         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
         <span>Bill of Materials (BOM)</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="specs" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+      <button type="button" role="tab" aria-selected="false" data-tab="specs" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap">
         <i data-lucide="sliders" class="w-4 h-4"></i>
         <span>Chassis &amp; Project Specs</span>
       </button>
@@ -122,51 +179,59 @@
 
     <!-- Top KPI Summary Row -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiGrid">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Variable Chassis</span>
-          <i data-lucide="maximize-2" class="w-4 h-4 text-sky-400"></i>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
+          <span class="font-medium">Variable Chassis</span>
+          <span class="w-7 h-7 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          </span>
         </div>
-        <div id="kpiChassis" class="text-xl sm:text-2xl font-bold text-slate-50">30×30 cm</div>
+        <div id="kpiChassis" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-50">30×30 cm</div>
         <div id="kpiChassisSub" class="text-xs text-slate-400 mt-1">Expanded: 42 cm • Mount: 12 cm</div>
       </div>
 
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Arm Architecture &amp; Load</span>
-          <i data-lucide="git-branch" class="w-4 h-4 text-indigo-400"></i>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
+          <span class="font-medium">Arm Architecture &amp; Load</span>
+          <span class="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+          </span>
         </div>
-        <div id="kpiDof" class="text-xl sm:text-2xl font-bold text-slate-50">4 DOF + Gripper</div>
+        <div id="kpiDof" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-50">4 DOF + Gripper</div>
         <div id="kpiDofSub" class="text-xs text-slate-400 mt-1">Target payload: 250 g • Supply: 6 V</div>
       </div>
 
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Torque Status</span>
-          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
+          <span class="font-medium">Torque Status</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          </span>
         </div>
-        <div id="kpiTorque" class="text-xl sm:text-2xl font-bold text-emerald-400">4 / 4 PASS</div>
+        <div id="kpiTorque" class="text-xl sm:text-2xl font-bold tracking-tight text-emerald-400">4 / 4 PASS</div>
         <div id="kpiTorqueSub" class="text-xs text-slate-400 mt-1">Critical: Shoulder (89.3%) • 1.5×</div>
       </div>
 
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
-          <span>Estimated BOM Cost</span>
-          <i data-lucide="wallet" class="w-4 h-4 text-amber-400"></i>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
+          <span class="font-medium">Estimated BOM Cost</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+          </span>
         </div>
-        <div id="kpiCost" class="text-xl sm:text-2xl font-bold text-slate-50">2,525 ₺</div>
+        <div id="kpiCost" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-50">2,525 ₺</div>
         <div id="kpiCostSub" class="text-xs text-slate-400 mt-1">7 items • 9 total units</div>
       </div>
     </section>
 
     <!-- TAB 1: 3D SIMULATOR, IK, WORKSPACE & T04 MATRIX -->
-    <section id="panel-sim" class="space-y-5">
+    <section id="panel-sim" class="panel-fade space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- 3D Viewport -->
-        <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
-          <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="lg:col-span-8 glass-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-950/40">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
               <h2 class="text-sm font-semibold text-slate-100">3D Robotic Arm &amp; Variable-Geometry Chassis</h2>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -174,22 +239,22 @@
                 <input id="workspaceToggle" type="checkbox" class="accent-cyan-400 rounded cursor-pointer" />
                 <span>3D Workspace</span>
               </label>
-              <button id="toggleChassisBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition">
+              <button id="toggleChassisBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition active:scale-95">
                 <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
                 <span id="chassisBtnLabel">Chassis: Closed (30 cm)</span>
               </button>
-              <button id="toggleAnimBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
+              <button id="toggleAnimBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition active:scale-95">
                 <i data-lucide="play" class="w-3.5 h-3.5"></i>
                 <span id="animBtnLabel">Demo Animation</span>
               </button>
             </div>
           </div>
 
-          <div class="relative w-full h-[400px] sm:h-[490px] bg-slate-950" id="viewport3d">
+          <div class="relative w-full h-[410px] sm:h-[510px] bg-slate-950" id="viewport3d">
             <!-- Live Forward Kinematics Readout -->
-            <div class="absolute top-3 left-3 z-10 bg-slate-950/85 backdrop-blur border border-slate-800 rounded-xl px-3 py-2 text-xs pointer-events-none">
+            <div class="absolute top-3 left-3 z-10 bg-slate-950/80 backdrop-blur-md border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-xs pointer-events-none shadow-lg">
               <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">End-Effector (Forward Kinematics)</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1 font-mono">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3.5 gap-y-1 font-mono">
                 <div><span class="text-rose-400">X:</span> <span id="fkX" class="text-slate-100 font-semibold">0</span> mm</div>
                 <div><span class="text-emerald-400">Y:</span> <span id="fkY" class="text-slate-100 font-semibold">0</span> mm</div>
                 <div><span class="text-sky-400">Z:</span> <span id="fkZ" class="text-slate-100 font-semibold">0</span> mm</div>
@@ -198,7 +263,7 @@
             </div>
 
             <!-- Singularity Overlay Banner -->
-            <div id="singularityBanner" class="hidden absolute top-3 right-3 z-10 max-w-xs bg-rose-500/20 backdrop-blur border border-rose-500/60 text-rose-200 rounded-xl px-3 py-2 text-xs font-medium shadow-lg pointer-events-none">
+            <div id="singularityBanner" class="hidden absolute top-3 right-3 z-10 max-w-xs bg-rose-950/85 backdrop-blur-md border border-rose-500/60 text-rose-200 rounded-xl px-3 py-2 text-xs font-medium shadow-xl pointer-events-none">
               <div class="flex items-center gap-1.5 font-semibold text-rose-300">
                 <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
                 <span>Singularity Warning</span>
@@ -206,21 +271,26 @@
               <div id="singularityBannerReason" class="text-[11px] text-rose-100/90 mt-0.5">Control precision dropping near boundary.</div>
             </div>
 
-            <!-- Camera Controls -->
-            <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1.5">
-              <button id="camZoomIn" type="button" title="Zoom In" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center transition">
+            <!-- Camera View Presets & Zoom Controls -->
+            <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 flex-wrap justify-end">
+              <div class="inline-flex items-center rounded-lg bg-slate-900/90 border border-slate-700/80 p-0.5 text-[11px]">
+                <button id="camViewIso" type="button" class="px-2 py-1 rounded-md hover:bg-slate-800 text-slate-200 font-medium transition">Iso</button>
+                <button id="camViewTop" type="button" class="px-2 py-1 rounded-md hover:bg-slate-800 text-slate-300 transition">Top</button>
+                <button id="camViewSide" type="button" class="px-2 py-1 rounded-md hover:bg-slate-800 text-slate-300 transition">Side</button>
+              </div>
+              <button id="camZoomIn" type="button" title="Zoom In" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 flex items-center justify-center transition">
                 <i data-lucide="zoom-in" class="w-4 h-4"></i>
               </button>
-              <button id="camZoomOut" type="button" title="Zoom Out" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center transition">
+              <button id="camZoomOut" type="button" title="Zoom Out" class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 flex items-center justify-center transition">
                 <i data-lucide="zoom-out" class="w-4 h-4"></i>
               </button>
-              <button id="camReset" type="button" title="Reset Camera" class="px-2.5 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">
+              <button id="camReset" type="button" title="Reset Camera" class="px-2.5 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium flex items-center gap-1 transition">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">Reset</span>
               </button>
             </div>
 
-            <div class="absolute bottom-3 left-3 z-10 text-[11px] text-slate-400 bg-slate-950/75 px-2.5 py-1 rounded-md border border-slate-800/80 pointer-events-none">
+            <div class="absolute bottom-3 left-3 z-10 text-[11px] text-slate-400 bg-slate-950/75 backdrop-blur px-2.5 py-1 rounded-md border border-slate-800/80 pointer-events-none">
               Drag: Orbit • Scroll: Zoom
             </div>
           </div>
@@ -228,8 +298,8 @@
 
         <!-- Right Column: Joint Controls + Inverse Kinematics -->
         <div class="lg:col-span-4 space-y-4">
-          <!-- Joint Angle Controls (Sliders + Direct Number Input) -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+          <!-- Joint Angle Controls -->
+          <div class="glass-card rounded-2xl p-4 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-semibold text-slate-100">Joint Angle Controls</h2>
               <span class="text-[11px] text-slate-400">Slider or exact °</span>
@@ -237,7 +307,7 @@
 
             <div id="jointSliders" class="space-y-3"></div>
 
-            <div class="pt-3 border-t border-slate-800 space-y-2.5">
+            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
               <div class="flex items-center justify-between text-xs">
                 <span class="text-slate-400 font-medium">Quick Poses</span>
                 <span id="poseStatusText" class="text-[11px] text-sky-400 font-medium">Default</span>
@@ -247,7 +317,7 @@
                 <button id="poseHorizontalBtn" data-pose="horizontal" type="button" class="pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition">Horizontal (Max)</button>
                 <button id="poseFoldedBtn" data-pose="folded" type="button" class="pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition">Folded</button>
               </div>
-              <div id="massSummaryBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs flex items-center justify-between">
+              <div id="massSummaryBox" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 text-xs flex items-center justify-between">
                 <span class="text-slate-400">Total Arm + Motor Mass</span>
                 <span id="totalArmMass" class="font-mono font-semibold text-sky-300">445 g</span>
               </div>
@@ -255,7 +325,7 @@
           </div>
 
           <!-- Inverse Kinematics (IK) Targeting Card -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="glass-card rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <i data-lucide="crosshair" class="w-4 h-4 text-fuchsia-400"></i>
@@ -283,7 +353,15 @@
               </div>
             </div>
 
-            <button id="ikSolveBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 transition">
+            <!-- Quick IK Test Presets -->
+            <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+              <span class="text-slate-500">Presets:</span>
+              <button type="button" data-ik-preset="220,80,250,0" class="ik-preset-btn px-2 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">Side Pick</button>
+              <button type="button" data-ik-preset="260,0,210,-15" class="ik-preset-btn px-2 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">Front Low</button>
+              <button type="button" data-ik-preset="420,0,300,0" class="ik-preset-btn px-2 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition">Out-of-Reach</button>
+            </div>
+
+            <button id="ikSolveBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-fuchsia-500 to-purple-500 hover:from-fuchsia-400 hover:to-purple-400 text-slate-950 shadow-md shadow-fuchsia-500/20 transition active:scale-[0.98]">
               <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
               <span>Calculate &amp; Go</span>
             </button>
@@ -297,27 +375,30 @@
 
       <!-- Live Homogeneous Matrix T04 & Singularity Monitor -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- T_0^4 Live Matrix -->
-        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 class="text-sm font-semibold text-slate-100">Live Homogeneous Transformation Matrix (T₀⁴)</h3>
               <p class="text-xs text-slate-400">Real-time 3×3 orientation (sky) and 3×1 position vector in mm (emerald)</p>
             </div>
-            <span class="text-[11px] font-mono text-slate-400 bg-slate-950 px-2 py-1 rounded border border-slate-800">Frame 0 → End-Effector</span>
+            <div class="flex items-center gap-2 text-[10px] font-mono">
+              <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">R₃ₓ₃</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">P (mm)</span>
+            </div>
           </div>
 
-          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 overflow-x-auto">
-            <div class="grid grid-cols-4 gap-2 text-center font-mono text-xs sm:text-sm min-w-[320px]" id="matrixT04Grid"></div>
+          <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl p-3 overflow-x-auto">
+            <div class="matrix-bracket">
+              <div class="grid grid-cols-4 gap-2 text-center font-mono text-xs sm:text-sm min-w-[300px]" id="matrixT04Grid"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Singularity & Manipulability Monitor -->
-        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-semibold text-slate-100">Singularity &amp; Jacobian Monitor</h3>
-              <p class="text-xs text-slate-400">Live dexterity index from elbow angle (θ₃) and radial axis distance (R)</p>
+              <p class="text-xs text-slate-400">Live dexterity index from elbow angle (θ₃) and base axis margin (R)</p>
             </div>
             <span id="singularityBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">NORMAL</span>
           </div>
@@ -333,11 +414,11 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-            <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5">
+            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5">
               <div class="text-[10px] text-slate-400 uppercase">Elbow |sin(θ₃)|</div>
               <div id="elbowDexVal" class="text-slate-100 font-semibold mt-0.5">0.707</div>
             </div>
-            <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5">
+            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5">
               <div class="text-[10px] text-slate-400 uppercase">Base Axis Margin (R)</div>
               <div id="baseAxisVal" class="text-slate-100 font-semibold mt-0.5">305 mm</div>
             </div>
@@ -350,8 +431,8 @@
       </div>
 
       <!-- DH Parameters Table -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between bg-slate-950/40">
           <h3 class="text-sm font-semibold text-slate-100">Denavit-Hartenberg (DH) Parameter Table</h3>
           <span class="text-xs text-slate-400">Source: <code class="text-sky-400">Kinematik_DH</code></span>
         </div>
@@ -370,17 +451,16 @@
                 <th class="px-4 py-2.5 text-right">Link / Motor (g)</th>
               </tr>
             </thead>
-            <tbody id="dhTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+            <tbody id="dhTableBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: TORQUE ANALYSIS & STEP-BY-STEP HAND CALCULATION -->
-    <section id="panel-torque" class="hidden space-y-5">
+    <section id="panel-torque" class="panel-fade hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Torque Comparison Chart -->
-        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-sm sm:text-base font-semibold text-slate-100">Joint Torque vs. Motor Capacity</h2>
@@ -393,8 +473,7 @@
           </div>
         </div>
 
-        <!-- Live What-If Scenario Tester (Sliders + Direct Number Inputs) -->
-        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-sm sm:text-base font-semibold text-slate-100">What-If Payload &amp; Safety Test</h2>
@@ -441,9 +520,8 @@
         </div>
       </div>
 
-      <!-- Torque Detail Table with Expandable Hand-Calculation Rows -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-950/40">
           <div>
             <h3 class="text-sm font-semibold text-slate-100">Static Torque &amp; Motor Adequacy Table</h3>
             <p class="text-[11px] text-slate-400">Click <strong>Show Math</strong> on any joint to view the step-by-step hand calculation</p>
@@ -468,16 +546,16 @@
                 <th class="px-4 py-2.5 text-center">Steps</th>
               </tr>
             </thead>
-            <tbody id="torqueTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+            <tbody id="torqueTableBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- TAB 3: BOM & COST -->
-    <section id="panel-bom" class="hidden space-y-5">
+    <section id="panel-bom" class="panel-fade hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <h2 class="text-sm sm:text-base font-semibold text-slate-100 mb-1">Cost Breakdown by Category</h2>
             <p class="text-xs text-slate-400 mb-3">Motor, electronics, power, and mechanical budget share</p>
@@ -485,14 +563,14 @@
           <div class="relative h-56">
             <canvas id="bomChart"></canvas>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-sm">
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-sm">
             <span class="text-slate-400">Grand Total</span>
             <span id="bomTotalBig" class="font-bold text-lg text-sky-400">2,525 ₺</span>
           </div>
         </div>
 
-        <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
-          <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="lg:col-span-8 glass-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-950/40">
             <div id="bomCategoryFilters" class="flex items-center gap-1.5 flex-wrap"></div>
             <div class="relative w-full sm:w-56">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -514,7 +592,7 @@
                   <th class="px-4 py-2.5 text-center">Link</th>
                 </tr>
               </thead>
-              <tbody id="bomTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+              <tbody id="bomTableBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
             </table>
           </div>
         </div>
@@ -522,8 +600,8 @@
     </section>
 
     <!-- TAB 4: CHASSIS & PROJECT SPECS -->
-    <section id="panel-specs" class="hidden space-y-5">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+    <section id="panel-specs" class="panel-fade hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-sm sm:text-base font-semibold text-slate-100">Chassis &amp; Project Parameters</h2>
@@ -537,20 +615,31 @@
 
   </main>
 
-  <!-- API Settings Modal -->
+  <!-- Minimal Security & Project Footer -->
+  <footer class="border-t border-slate-800/70 bg-slate-950/60 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Robotic Arm Kinematics Lab • Metehan &amp; Kenan</span>
+      <span class="inline-flex items-center gap-1.5 text-slate-400">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>Read-Only Public Data Feed • No Write Access to Google Drive</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- API & Security Modal -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-slate-100">Google Apps Script API Endpoint</h3>
+        <h3 class="text-base font-semibold text-slate-100">API Endpoint &amp; Read-Only Security</h3>
         <button id="closeApiModalBtn" type="button" class="text-slate-400 hover:text-slate-200">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        The dashboard fetches all 4 sheets as live JSON from this endpoint on load. After editing Google Sheets, click <strong>Refresh</strong> in the top bar to pull the latest values.
-      </p>
+      <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs text-emerald-200 leading-relaxed">
+        <strong>Read-Only Isolation:</strong> This site only issues HTTP <code class="text-emerald-300">GET</code> requests to fetch the 4 public technical tabs. It stores no credentials and cannot modify your Sheet or access any other Google Drive files.
+      </div>
       <div class="space-y-1.5">
-        <label for="apiUrlInput" class="block text-xs font-medium text-slate-300">Web App URL (/exec)</label>
+        <label for="apiUrlInput" class="block text-xs font-medium text-slate-300">Google Apps Script Web App URL (/exec)</label>
         <input id="apiUrlInput" type="url" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
       </div>
       <div class="flex items-center justify-between gap-2 pt-2">
@@ -564,7 +653,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-slate-100 shadow-xl">
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/95 backdrop-blur border border-slate-700 text-xs font-medium text-slate-100 shadow-2xl">
     <span id="toastText"></span>
   </div>
 
@@ -633,6 +722,25 @@
       expandedMathIds: new Set(),
       charts: { torque: null, bom: null }
     };
+
+    // XSS-safe HTML escaper for all external sheet strings
+    function escapeHtml(val) {
+      return String(val === undefined || val === null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHttpUrl(url) {
+      try {
+        const u = new URL(String(url || '').trim());
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null;
+      } catch (e) {
+        return null;
+      }
+    }
 
     function loadSavedApiUrl() {
       try {
@@ -781,7 +889,7 @@
         if (isSelected) {
           btn.className = 'pose-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition bg-sky-500/20 text-sky-300 border-sky-400/60 ring-1 ring-sky-400/40';
         } else {
-          btn.className = 'pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
+          btn.className = 'pose-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition bg-slate-800/90 hover:bg-slate-700 text-slate-200 border-slate-700';
         }
       });
     }
@@ -814,7 +922,7 @@
       });
       const kpiTorque = document.getElementById('kpiTorque');
       kpiTorque.textContent = `${okCount} / ${torkList.length} PASS`;
-      kpiTorque.className = 'text-xl sm:text-2xl font-bold ' + (okCount === torkList.length ? 'text-emerald-400' : 'text-rose-400');
+      kpiTorque.className = 'text-xl sm:text-2xl font-bold tracking-tight ' + (okCount === torkList.length ? 'text-emerald-400' : 'text-rose-400');
       document.getElementById('kpiTorqueSub').textContent = worst
         ? `Critical: ${worst.name} (${worst.pct.toFixed(1)}%) • ${sf}×`
         : `Safety factor: ${sf}×`;
@@ -826,13 +934,12 @@
       document.getElementById('kpiCostSub').textContent = `${bom.length} items • ${totalQty} total units`;
     }
 
-    // Joint Sliders + Synchronized Direct Number Inputs
     function renderJointSliders() {
       const container = document.getElementById('jointSliders');
       const dh = state.data.kinematik_dh || [];
       let totalMass = 0;
       container.innerHTML = dh.map(j => {
-        const id = j.eklem_no;
+        const id = Number(j.eklem_no);
         const min = parseNum(j.theta_min_deg, -90);
         const max = parseNum(j.theta_max_deg, 90);
         const val = state.jointAngles[id] !== undefined ? state.jointAngles[id] : parseNum(j.theta_varsayilan_deg, 0);
@@ -841,7 +948,7 @@
         return `
           <div class="space-y-1">
             <div class="flex items-center justify-between text-xs gap-2">
-              <span class="font-medium text-slate-200 truncate">${id}. ${j.eklem_adi}${isGripper ? ' <span class="text-[10px] text-slate-400">(Jaw)</span>' : ''}</span>
+              <span class="font-medium text-slate-200 truncate">${id}. ${escapeHtml(j.eklem_adi)}${isGripper ? ' <span class="text-[10px] text-slate-400">(Jaw)</span>' : ''}</span>
               <div class="flex items-center gap-1 shrink-0">
                 <input type="number" data-joint-num="${id}" min="${min}" max="${max}" step="1" value="${Math.round(val)}" class="joint-num-input w-16 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-right font-mono text-xs font-semibold text-sky-300 focus:outline-none focus:border-sky-500" />
                 <span class="text-slate-400 font-mono text-xs">°</span>
@@ -862,7 +969,7 @@
       const applyManualAngle = (id, rawVal) => {
         if (state.isAnimating) toggleAnimation(false);
         state.ikAnim = null;
-        const joint = dh.find(x => x.eklem_no === id);
+        const joint = dh.find(x => Number(x.eklem_no) === id);
         const min = joint ? parseNum(joint.theta_min_deg, -180) : -180;
         const max = joint ? parseNum(joint.theta_max_deg, 180) : 180;
         const clamped = clamp(Number(rawVal), min, max);
@@ -897,7 +1004,7 @@
     function updateJointDisplays() {
       const dh = state.data.kinematik_dh || [];
       dh.forEach(j => {
-        const id = j.eklem_no;
+        const id = Number(j.eklem_no);
         const val = state.jointAngles[id] || 0;
         const rounded = Math.round(val * 10) / 10;
         const slider = document.querySelector(`.joint-slider[data-joint-id="${id}"]`);
@@ -913,13 +1020,13 @@
       const tbody = document.getElementById('dhTableBody');
       const dh = state.data.kinematik_dh || [];
       tbody.innerHTML = dh.map(j => {
-        const id = j.eklem_no;
+        const id = Number(j.eklem_no);
         const cur = (state.jointAngles[id] || 0).toFixed(1);
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="px-4 py-2.5 font-mono text-slate-400">${id}</td>
-            <td class="px-4 py-2.5 font-medium text-slate-100">${j.eklem_adi}</td>
-            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-sky-300 border border-slate-700">${j.tip}</span></td>
+            <td class="px-4 py-2.5 font-medium text-slate-100">${escapeHtml(j.eklem_adi)}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-sky-300 border border-slate-700">${escapeHtml(j.tip)}</span></td>
             <td class="px-4 py-2.5 text-right font-mono">${parseNum(j.a_mm)}</td>
             <td class="px-4 py-2.5 text-right font-mono">${parseNum(j.alpha_deg)}°</td>
             <td class="px-4 py-2.5 text-right font-mono">${parseNum(j.d_mm)}</td>
@@ -932,10 +1039,11 @@
     }
 
     // ========================
-    // THREE.JS 3D SIMULATOR
+    // THREE.JS 3D SIMULATOR (Smooth Damped Camera)
     // ========================
     let scene, camera, renderer, armGroup, chassisGroup, workspaceGroup, ikTargetMesh, leftPod, rightPod;
     let camTheta = 0.78, camPhi = 1.05, camRadius = 6.8;
+    let targetCamTheta = 0.78, targetCamPhi = 1.05, targetCamRadius = 6.8;
     const camTarget = new THREE.Vector3(0, 1.8, 0);
     let isDragging = false, lastPointerX = 0, lastPointerY = 0;
 
@@ -945,9 +1053,10 @@
 
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x020617);
+      scene.fog = new THREE.FogExp2(0x020617, 0.032);
 
       const width = container.clientWidth || 640;
-      const height = container.clientHeight || 440;
+      const height = container.clientHeight || 460;
       camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
       updateCameraPosition();
 
@@ -956,17 +1065,29 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       container.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xcbd5e1, 0.75));
+      scene.add(new THREE.AmbientLight(0xcbd5e1, 0.72));
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
-      dirLight.position.set(6, 10, 7);
-      scene.add(dirLight);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
+      keyLight.position.set(6, 11, 7);
+      scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
-      rimLight.position.set(-6, 4, -5);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+      rimLight.position.set(-7, 5, -5);
       scene.add(rimLight);
 
-      scene.add(new THREE.GridHelper(10, 20, 0x334155, 0x1e293b));
+      const fillLight = new THREE.DirectionalLight(0x818cf8, 0.25);
+      fillLight.position.set(0, -4, 6);
+      scene.add(fillLight);
+
+      scene.add(new THREE.GridHelper(12, 24, 0x334155, 0x1e293b));
+
+      // Subtle base glow ring on ground
+      const ringGeo = new THREE.RingGeometry(1.75, 1.82, 48);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.22 });
+      const groundRing = new THREE.Mesh(ringGeo, ringMat);
+      groundRing.rotation.x = -Math.PI / 2;
+      groundRing.position.y = 0.01;
+      scene.add(groundRing);
 
       const axes = new THREE.AxesHelper(1.0);
       axes.position.set(-3.2, 0.02, 3.2);
@@ -1005,16 +1126,14 @@
         const dy = e.clientY - lastPointerY;
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
-        camTheta -= dx * 0.008;
-        camPhi = Math.max(0.2, Math.min(Math.PI / 2 - 0.05, camPhi - dy * 0.008));
-        updateCameraPosition();
+        targetCamTheta -= dx * 0.008;
+        targetCamPhi = clamp(targetCamPhi - dy * 0.008, 0.14, Math.PI / 2 - 0.04);
       });
       dom.addEventListener('pointerup', () => { isDragging = false; });
       dom.addEventListener('pointercancel', () => { isDragging = false; });
       dom.addEventListener('wheel', e => {
         e.preventDefault();
-        camRadius = Math.max(3.2, Math.min(13, camRadius + e.deltaY * 0.004));
-        updateCameraPosition();
+        targetCamRadius = clamp(targetCamRadius + e.deltaY * 0.004, 3.2, 13);
       }, { passive: false });
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -1053,11 +1172,11 @@
       const length = getParam('arac_boy', 30) / 10;
       const mountH = getParam('arac_yukseklik', 12) / 10;
 
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.5 });
-      const podMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.45 });
+      const podMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.35 });
       const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 });
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
-      const rimMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.3 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.65, roughness: 0.25 });
 
       const centerW = wClosed * 0.46;
       const centerMesh = new THREE.Mesh(new THREE.BoxGeometry(length * 0.88, 0.36, centerW), bodyMat);
@@ -1111,7 +1230,6 @@
       rightPod.position.z = offset;
     }
 
-    // 3D Workspace Point Cloud + Translucent Outer Envelope
     function buildWorkspace3D() {
       if (!workspaceGroup) return;
       while (workspaceGroup.children.length > 0) workspaceGroup.remove(workspaceGroup.children[0]);
@@ -1126,31 +1244,20 @@
       const L4 = (parseNum(j4.a_mm, 60) + (j5 ? parseNum(j5.a_mm, 50) : 0)) / 100;
       const maxReach = L2 + L3 + L4;
 
-      // Translucent outer reach dome
       const domeGeo = new THREE.SphereGeometry(maxReach, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.62);
-      const domeMat = new THREE.MeshBasicMaterial({
-        color: 0x22d3ee,
-        transparent: true,
-        opacity: 0.06,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-      const dome = new THREE.Mesh(domeGeo, domeMat);
+      const dome = new THREE.Mesh(domeGeo, new THREE.MeshBasicMaterial({
+        color: 0x22d3ee, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false
+      }));
       dome.position.y = mountY + d1;
       workspaceGroup.add(dome);
 
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x06b6d4,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.09,
-        depthWrite: false
-      });
-      const wireDome = new THREE.Mesh(new THREE.SphereGeometry(maxReach, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), wireMat);
+      const wireDome = new THREE.Mesh(
+        new THREE.SphereGeometry(maxReach, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+        new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.09, depthWrite: false })
+      );
       wireDome.position.y = mountY + d1;
       workspaceGroup.add(wireDome);
 
-      // Sample reachable points respecting joint limits
       const t1Min = parseNum(j1.theta_min_deg, -90), t1Max = parseNum(j1.theta_max_deg, 90);
       const t2Min = parseNum(j2.theta_min_deg, 0), t2Max = parseNum(j2.theta_max_deg, 180);
       const t3Min = parseNum(j3.theta_min_deg, -135), t3Max = parseNum(j3.theta_max_deg, 135);
@@ -1163,23 +1270,18 @@
         const c1 = Math.cos(th1), s1 = Math.sin(th1);
         for (let i2 = 0; i2 <= steps2; i2++) {
           const th2 = THREE.MathUtils.degToRad(t2Min + (t2Max - t2Min) * (i2 / steps2));
-          const r2 = L2 * Math.cos(th2);
-          const z2 = L2 * Math.sin(th2);
+          const r2 = L2 * Math.cos(th2), z2 = L2 * Math.sin(th2);
           for (let i3 = 0; i3 <= steps3; i3++) {
             const th3 = THREE.MathUtils.degToRad(t3Min + (t3Max - t3Min) * (i3 / steps3));
             const th23 = th2 + th3;
-            const r3 = r2 + L3 * Math.cos(th23);
-            const z3 = z2 + L3 * Math.sin(th23);
+            const r3 = r2 + L3 * Math.cos(th23), z3 = z2 + L3 * Math.sin(th23);
             for (let i4 = 0; i4 <= steps4; i4++) {
               const th4 = THREE.MathUtils.degToRad(t4Min + (t4Max - t4Min) * (i4 / steps4));
               const th234 = th23 + th4;
               const r = r3 + L4 * Math.cos(th234);
               const zScene = mountY + d1 + z3 + L4 * Math.sin(th234);
               if (zScene < 0.05) continue;
-              const xScene = r * c1;
-              const yScene = zScene;
-              const zThree = -(r * s1);
-              positions.push(xScene, yScene, zThree);
+              positions.push(r * c1, zScene, -(r * s1));
             }
           }
         }
@@ -1187,14 +1289,9 @@
 
       const ptsGeo = new THREE.BufferGeometry();
       ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      const ptsMat = new THREE.PointsMaterial({
-        color: 0x38bdf8,
-        size: 0.05,
-        transparent: true,
-        opacity: 0.28,
-        depthWrite: false
-      });
-      workspaceGroup.add(new THREE.Points(ptsGeo, ptsMat));
+      workspaceGroup.add(new THREE.Points(ptsGeo, new THREE.PointsMaterial({
+        color: 0x38bdf8, size: 0.05, transparent: true, opacity: 0.28, depthWrite: false
+      })));
     }
 
     function makeDHMatrix(thetaDeg, dMm, aMm, alphaDeg) {
@@ -1202,8 +1299,7 @@
       const al = THREE.MathUtils.degToRad(alphaDeg);
       const ct = Math.cos(th), st = Math.sin(th);
       const ca = Math.cos(al), sa = Math.sin(al);
-      const a = aMm / 100;
-      const d = dMm / 100;
+      const a = aMm / 100, d = dMm / 100;
 
       const m = new THREE.Matrix4();
       m.set(
@@ -1231,9 +1327,7 @@
       return mesh;
     }
 
-    // Update T_0^4 Matrix Display & Singularity Indicator
     function updateKinematicsTelemetry(T_final, xMm, yMm, zMm, rMm) {
-      // Matrix T_0^4 (Three.js Matrix4.elements is column-major)
       const e = T_final.elements;
       const mountMm = getParam('arac_yukseklik', 12) * 10;
       const rows = [
@@ -1258,7 +1352,7 @@
               cls += 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 font-semibold';
               formatted = `${val.toFixed(1)}`;
             } else {
-              cls += 'bg-slate-900 border-slate-800 text-slate-500';
+              cls += 'bg-slate-900/90 border-slate-800 text-slate-500';
               formatted = val.toFixed(0);
             }
             html += `<div class="${cls}">${formatted}</div>`;
@@ -1267,13 +1361,12 @@
         grid.innerHTML = html;
       }
 
-      // Singularity & Manipulability Calculation
       const th3 = state.jointAngles[3] || 0;
       const elbowSin = Math.abs(Math.sin(THREE.MathUtils.degToRad(th3)));
       const radialFactor = clamp(rMm / 50, 0, 1);
       const manipPct = Math.round(Math.min(elbowSin, radialFactor) * 100);
 
-      const isElbowSing = elbowSin < 0.14; // |theta3| < ~8 deg or > ~172 deg
+      const isElbowSing = elbowSin < 0.14;
       const isBaseSing = rMm < 25;
       const isSingularity = isElbowSing || isBaseSing;
       const isCaution = !isSingularity && (manipPct < 30);
@@ -1328,7 +1421,7 @@
       const dh = state.data.kinematik_dh || [];
       const mountY = getParam('arac_yukseklik', 12) / 10;
 
-      const jointMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.6, roughness: 0.25 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.65, roughness: 0.22 });
       const linkColors = [0x64748b, 0x38bdf8, 0x6366f1, 0x22d3ee, 0xf59e0b];
 
       let T = new THREE.Matrix4().identity();
@@ -1359,8 +1452,8 @@
 
         const mat = new THREE.MeshStandardMaterial({
           color: linkColors[idx % linkColors.length],
-          metalness: 0.55,
-          roughness: 0.3
+          metalness: 0.58,
+          roughness: 0.28
         });
         const cyl = createLinkCylinder(pPrev, pCurr, isEnd ? 0.055 : Math.max(0.065, 0.11 - idx * 0.012), mat);
         if (cyl) armGroup.add(cyl);
@@ -1378,7 +1471,7 @@
       sideDir.normalize();
 
       const jawSpread = 0.06 + (gripperOpeningDeg / 90) * 0.18;
-      const jawMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.35 });
+      const jawMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.32 });
       [-1, 1].forEach(sign => {
         const jawStart = tipScene.clone().addScaledVector(forwardDir, -0.18).addScaledVector(sideDir, sign * jawSpread);
         const jawEnd = tipScene.clone().addScaledVector(forwardDir, 0.14).addScaledVector(sideDir, sign * (jawSpread * 0.72));
@@ -1441,15 +1534,12 @@
       const rMag = Math.hypot(targetX, targetY);
       const phiRad = THREE.MathUtils.degToRad(pitchDeg);
 
-      // Try forward base branch (r >= 0) and backward branch (r < 0)
       const baseBranches = [];
       if (rMag < 1e-4) {
         baseBranches.push({ th1Deg: state.jointAngles[1] || 0, rSigned: 0 });
       } else {
-        const th1Fwd = THREE.MathUtils.radToDeg(Math.atan2(targetY, targetX));
-        baseBranches.push({ th1Deg: th1Fwd, rSigned: rMag });
-        const th1Back = THREE.MathUtils.radToDeg(Math.atan2(-targetY, -targetX));
-        baseBranches.push({ th1Deg: th1Back, rSigned: -rMag });
+        baseBranches.push({ th1Deg: THREE.MathUtils.radToDeg(Math.atan2(targetY, targetX)), rSigned: rMag });
+        baseBranches.push({ th1Deg: THREE.MathUtils.radToDeg(Math.atan2(-targetY, -targetX)), rSigned: -rMag });
       }
 
       let foundGeometric = false;
@@ -1466,7 +1556,6 @@
         const c3 = clamp(cos3, -1, 1);
         const acos3 = Math.acos(c3);
 
-        // Try elbow-up (-acos3) first, then elbow-down (+acos3)
         for (const th3Rad of [-acos3, acos3]) {
           const th2Rad = Math.atan2(zw, rw) - Math.atan2(L3 * Math.sin(th3Rad), L2 + L3 * Math.cos(th3Rad));
           const th4Rad = phiRad - th2Rad - th3Rad;
@@ -1508,10 +1597,8 @@
       const tz = parseNum(document.getElementById('ikZInput').value, 250);
       const pitch = parseNum(document.getElementById('ikPitchInput').value, 0);
 
-      // Show target marker in 3D scene
       if (ikTargetMesh) {
-        const scenePos = new THREE.Vector3(tx / 100, tz / 100, -ty / 100);
-        ikTargetMesh.position.copy(scenePos);
+        ikTargetMesh.position.set(tx / 100, tz / 100, -ty / 100);
         ikTargetMesh.visible = true;
       }
 
@@ -1530,16 +1617,15 @@
       toggleAnimation(false);
       state.activePose = null;
 
-      const startAngles = {
-        1: state.jointAngles[1] || 0,
-        2: state.jointAngles[2] || 0,
-        3: state.jointAngles[3] || 0,
-        4: state.jointAngles[4] || 0
-      };
       state.ikAnim = {
         startTime: performance.now(),
         duration: 700,
-        from: startAngles,
+        from: {
+          1: state.jointAngles[1] || 0,
+          2: state.jointAngles[2] || 0,
+          3: state.jointAngles[3] || 0,
+          4: state.jointAngles[4] || 0
+        },
         to: res.angles
       };
       updatePoseButtons();
@@ -1554,6 +1640,14 @@
 
     function animate3D() {
       requestAnimationFrame(animate3D);
+
+      // Smooth damped camera interpolation
+      let camDirty = false;
+      if (Math.abs(targetCamTheta - camTheta) > 0.0005) { camTheta += (targetCamTheta - camTheta) * 0.14; camDirty = true; }
+      if (Math.abs(targetCamPhi - camPhi) > 0.0005) { camPhi += (targetCamPhi - camPhi) * 0.14; camDirty = true; }
+      if (Math.abs(targetCamRadius - camRadius) > 0.002) { camRadius += (targetCamRadius - camRadius) * 0.14; camDirty = true; }
+      if (camDirty) updateCameraPosition();
+
       const targetFactor = state.chassisExpanded ? 1 : 0;
       if (Math.abs(state.chassisAnimFactor - targetFactor) > 0.005) {
         state.chassisAnimFactor += (targetFactor - state.chassisAnimFactor) * 0.12;
@@ -1686,13 +1780,13 @@
             <td colspan="9" class="px-5 py-4">
               <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-2 text-xs text-slate-300 leading-relaxed">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-1">
-                  <span class="font-semibold text-sky-300">Step-by-Step Hand Calculation — ${r.eklem_adi} (Worst-Case Horizontal Arm)</span>
+                  <span class="font-semibold text-sky-300">Step-by-Step Hand Calculation — ${escapeHtml(r.eklem_adi)} (Worst-Case Horizontal Arm)</span>
                   <span class="text-[11px] text-slate-400">Lever Arm L = ${r.kol_uzunluk_cm.toFixed(1)} cm</span>
                 </div>
                 <div><span class="text-slate-400 font-semibold">1. Effective Mass:</span> ${massLine}</div>
                 <div><span class="text-slate-400 font-semibold">2. Static Torque (τ = L × m):</span> τ_static = ${r.kol_uzunluk_cm.toFixed(1)} cm × ${r.etkin_kutle.toFixed(3)} kg = <strong class="text-sky-300">${r.statik_tork.toFixed(2)} kg·cm</strong></div>
                 <div><span class="text-slate-400 font-semibold">3. Safety-Factored Torque (τ_req = τ × SF):</span> τ_req = ${r.statik_tork.toFixed(2)} × ${state.whatIfSf.toFixed(2)} = <strong class="text-amber-300">${r.guvenlikli_tork.toFixed(2)} kg·cm</strong></div>
-                <div><span class="text-slate-400 font-semibold">4. Motor Check (${r.secilen_motor}):</span> ${verdictLine}</div>
+                <div><span class="text-slate-400 font-semibold">4. Motor Check (${escapeHtml(r.secilen_motor)}):</span> ${verdictLine}</div>
               </div>
             </td>
           </tr>
@@ -1700,12 +1794,12 @@
 
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="px-4 py-3 font-medium text-slate-100">${r.eklem_adi}</td>
+            <td class="px-4 py-3 font-medium text-slate-100">${escapeHtml(r.eklem_adi)}</td>
             <td class="px-4 py-3 text-right font-mono">${r.kol_uzunluk_cm.toFixed(1)}</td>
             <td class="px-4 py-3 text-right font-mono">${r.etkin_kutle.toFixed(2)}</td>
             <td class="px-4 py-3 text-right font-mono text-sky-300">${r.statik_tork.toFixed(2)} kg·cm</td>
             <td class="px-4 py-3 text-right font-mono font-semibold text-amber-300">${r.guvenlikli_tork.toFixed(2)} kg·cm</td>
-            <td class="px-4 py-3 text-slate-300">${r.secilen_motor} <span class="text-slate-500">(${r.motor_tork.toFixed(0)} kg·cm)</span></td>
+            <td class="px-4 py-3 text-slate-300">${escapeHtml(r.secilen_motor)} <span class="text-slate-500">(${r.motor_tork.toFixed(0)} kg·cm)</span></td>
             <td class="px-4 py-3">
               <div class="flex items-center gap-2">
                 <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
@@ -1718,7 +1812,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">${r.durum}</span>
             </td>
             <td class="px-4 py-3 text-center">
-              <button type="button" data-math-key="${key}" class="math-toggle-btn px-2.5 py-1 rounded-md text-[11px] font-medium border transition ${
+              <button type="button" data-math-key="${escapeHtml(key)}" class="math-toggle-btn px-2.5 py-1 rounded-md text-[11px] font-medium border transition ${
                 isOpen ? 'bg-sky-500/20 text-sky-300 border-sky-400/50' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
               }">${isOpen ? 'Hide Math' : 'Show Math'}</button>
             </td>
@@ -1762,9 +1856,6 @@
       }
     }
 
-    // ========================
-    // BOM & COST
-    // ========================
     function renderBOMSection() {
       const bom = state.data.bom_malzemeler || [];
       const categories = ['All', ...Array.from(new Set(bom.map(b => b.kategori).filter(Boolean)))];
@@ -1773,9 +1864,9 @@
       const filterBox = document.getElementById('bomCategoryFilters');
       filterBox.innerHTML = categories.map(cat => {
         const active = state.bomCategory === cat;
-        return `<button type="button" data-cat="${cat}" class="bom-cat-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="bom-cat-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
           active ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-950 text-slate-300 border-slate-700 hover:bg-slate-800'
-        }">${cat}</button>`;
+        }">${escapeHtml(cat)}</button>`;
       }).join('');
 
       filterBox.querySelectorAll('.bom-cat-btn').forEach(btn => {
@@ -1797,21 +1888,22 @@
         tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 text-xs">No components match your filter.</td></tr>`;
       } else {
         tbody.innerHTML = filtered.map(b => {
-          const link = b.tedarik_linki && String(b.tedarik_linki).startsWith('http')
-            ? `<a href="${b.tedarik_linki}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline">Open</a>`
+          const validHref = safeHttpUrl(b.tedarik_linki);
+          const link = validHref
+            ? `<a href="${escapeHtml(validHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline">Open</a>`
             : `<span class="text-slate-500">—</span>`;
           return `
             <tr class="hover:bg-slate-800/40 transition">
-              <td class="px-4 py-3 font-mono text-slate-400">${b.parca_id}</td>
+              <td class="px-4 py-3 font-mono text-slate-400">${escapeHtml(b.parca_id)}</td>
               <td class="px-4 py-3">
-                <div class="font-medium text-slate-100">${b.parca_adi}</div>
-                <div class="text-[11px] text-slate-400">${b.notlar || ''}</div>
+                <div class="font-medium text-slate-100">${escapeHtml(b.parca_adi)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(b.notlar || '')}</div>
               </td>
-              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300 border border-slate-700">${b.kategori}</span></td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(b.kategori)}</span></td>
               <td class="px-4 py-3 text-center font-mono">${parseNum(b.adet, 1)}</td>
               <td class="px-4 py-3 text-right font-mono text-slate-300">${formatTL(parseNum(b.birim_fiyat_tl, 0))}</td>
               <td class="px-4 py-3 text-right font-mono font-semibold text-sky-300">${formatTL(parseNum(b.toplam_fiyat_tl, 0))}</td>
-              <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${b.durum || 'Planned'}</span></td>
+              <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${escapeHtml(b.durum || 'Planned')}</span></td>
               <td class="px-4 py-3 text-center text-xs">${link}</td>
             </tr>
           `;
@@ -1867,16 +1959,16 @@
       grid.innerHTML = list.map(p => {
         const cls = catColors[p.kategori] || 'text-slate-300 border-slate-700 bg-slate-800';
         return `
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-2">
+          <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between gap-2 hover:border-slate-700 transition">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium border ${cls}">${p.kategori}</span>
-              <span class="font-mono text-[10px] text-slate-500">${p.parametre_id}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-medium border ${cls}">${escapeHtml(p.kategori)}</span>
+              <span class="font-mono text-[10px] text-slate-500">${escapeHtml(p.parametre_id)}</span>
             </div>
             <div>
-              <div class="text-xs text-slate-400">${p.parametre_adi}</div>
-              <div class="text-2xl font-bold text-slate-50 mt-0.5">${parseNum(p.deger, p.deger)} <span class="text-sm font-normal text-slate-400">${p.birim}</span></div>
+              <div class="text-xs text-slate-400">${escapeHtml(p.parametre_adi)}</div>
+              <div class="text-2xl font-bold text-slate-50 mt-0.5">${escapeHtml(parseNum(p.deger, p.deger))} <span class="text-sm font-normal text-slate-400">${escapeHtml(p.birim)}</span></div>
             </div>
-            <p class="text-xs text-slate-400 leading-snug">${p.aciklama || ''}</p>
+            <p class="text-xs text-slate-400 leading-snug">${escapeHtml(p.aciklama || '')}</p>
           </div>
         `;
       }).join('');
@@ -1985,7 +2077,6 @@
         updateArm3D();
       });
 
-      // IK Controls
       document.getElementById('ikSolveBtn').addEventListener('click', runIKTarget);
       document.getElementById('ikFillCurrentBtn').addEventListener('click', () => {
         document.getElementById('ikXInput').value = state.lastFk.x;
@@ -1995,22 +2086,37 @@
         document.getElementById('ikPitchInput').value = clamp(curPitch, -90, 90);
       });
 
-      document.getElementById('camZoomIn').addEventListener('click', () => {
-        camRadius = Math.max(3.2, camRadius - 0.8);
-        updateCameraPosition();
-      });
-      document.getElementById('camZoomOut').addEventListener('click', () => {
-        camRadius = Math.min(13, camRadius + 0.8);
-        updateCameraPosition();
-      });
-      document.getElementById('camReset').addEventListener('click', () => {
-        camTheta = 0.78;
-        camPhi = 1.05;
-        camRadius = 6.8;
-        updateCameraPosition();
+      document.querySelectorAll('.ik-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [x, y, z, p] = btn.getAttribute('data-ik-preset').split(',').map(Number);
+          document.getElementById('ikXInput').value = x;
+          document.getElementById('ikYInput').value = y;
+          document.getElementById('ikZInput').value = z;
+          document.getElementById('ikPitchInput').value = p;
+          runIKTarget();
+        });
       });
 
-      // What-If Sliders + Synchronized Direct Number Inputs
+      // Camera View Presets + Zoom
+      document.getElementById('camViewIso').addEventListener('click', () => {
+        targetCamTheta = 0.78; targetCamPhi = 1.05; targetCamRadius = 6.8;
+      });
+      document.getElementById('camViewTop').addEventListener('click', () => {
+        targetCamTheta = 0.01; targetCamPhi = 0.16; targetCamRadius = 7.4;
+      });
+      document.getElementById('camViewSide').addEventListener('click', () => {
+        targetCamTheta = 0.0; targetCamPhi = 1.42; targetCamRadius = 6.8;
+      });
+      document.getElementById('camZoomIn').addEventListener('click', () => {
+        targetCamRadius = clamp(targetCamRadius - 0.9, 3.2, 13);
+      });
+      document.getElementById('camZoomOut').addEventListener('click', () => {
+        targetCamRadius = clamp(targetCamRadius + 0.9, 3.2, 13);
+      });
+      document.getElementById('camReset').addEventListener('click', () => {
+        targetCamTheta = 0.78; targetCamPhi = 1.05; targetCamRadius = 6.8;
+      });
+
       const applyWhatIfLoad = (val) => {
         const n = clamp(parseNum(val, 250), 0, 600);
         state.whatIfLoadG = n;
