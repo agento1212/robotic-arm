@@ -95,9 +95,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotic Arm — Live Engineering Dashboard</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v2.2</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v2.3</span>
           </div>
-          <p class="text-xs text-slate-400 truncate">Metehan &amp; Kenan • Variable-Geometry RC Platform • 3D DH Kinematics &amp; Optimization Lab</p>
+          <p class="text-xs text-slate-400 truncate">Variable-Geometry RC Platform • 3D DH Kinematics &amp; Optimization Lab</p>
         </div>
       </div>
 
@@ -766,10 +766,10 @@
   <!-- Minimal Security & Project Footer -->
   <footer class="border-t border-slate-800/70 bg-slate-950/60 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Robotic Arm Kinematics Lab • Metehan &amp; Kenan</span>
+      <span>Robotic Arm Kinematics Lab</span>
       <span class="inline-flex items-center gap-1.5 text-slate-400">
         <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span>Read-Only Public Data Feed • Optimization Lab Never Modifies Google Sheets</span>
+        <span>Read-Only Public Data Feed</span>
       </span>
     </div>
   </footer>
@@ -809,12 +809,12 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbySUhuu3f0ElefDXvT_A_7iyJstqU3pCI-Nqpo7Nylx54PNfB1Qeg_fSJurTYPLRLxKFg/exec';
 
     const DEFAULT_MOTOR_CATALOG = [
-      { motor_id: 'SRV10', motor_adi: 'MG996R 10kg Metal Gear (Sample)', tork_kgcm: 10, kutle_g: 55, fiyat_tl: 180, voltaj_v: 6, notlar: 'Standard low-cost servo' },
-      { motor_id: 'SRV20', motor_adi: 'DS3218 20kg Digital (Sample)', tork_kgcm: 20, kutle_g: 60, fiyat_tl: 450, voltaj_v: 6, notlar: 'Mid-torque digital servo' },
-      { motor_id: 'SRV25', motor_adi: 'DS3225 25kg Digital (Sample)', tork_kgcm: 25, kutle_g: 67, fiyat_tl: 620, voltaj_v: 6, notlar: 'High-torque standard size servo' },
-      { motor_id: 'SRV35', motor_adi: 'DS3235 35kg Coreless (Sample)', tork_kgcm: 35, kutle_g: 72, fiyat_tl: 950, voltaj_v: 6, notlar: 'Coreless steel gear high-torque servo' },
-      { motor_id: 'SRV45', motor_adi: '45kg Heavy-Duty Digital (Sample)', tork_kgcm: 45, kutle_g: 85, fiyat_tl: 1450, voltaj_v: 6, notlar: 'Heavy-duty digital metal servo' },
-      { motor_id: 'SRV60', motor_adi: 'DS5160 60kg Large Scale (Sample)', tork_kgcm: 60, kutle_g: 158, fiyat_tl: 2150, voltaj_v: 7.4, notlar: 'Large-scale 60kg servo (heavier body)' }
+      { motor_id: 'SRV10', motor_adi: 'Tower Pro MG996R', tork_kgcm: 10, kutle_g: 55, fiyat_tl: 239, voltaj_v: 6.0, notlar: 'Robotistan (6V: ~11-13 kg.cm)' },
+      { motor_id: 'SRV20', motor_adi: 'DSSERVO DS3218MG', tork_kgcm: 20, kutle_g: 60, fiyat_tl: 1001, voltaj_v: 6.8, notlar: 'Robocombo (6.8V: 21.5 kg.cm)' },
+      { motor_id: 'SRV25', motor_adi: 'DSSERVO DS3225', tork_kgcm: 25, kutle_g: 60, fiyat_tl: 1438, voltaj_v: 6.0, notlar: 'Robot Sepeti' },
+      { motor_id: 'SRV35', motor_adi: 'DSSERVO DS3235', tork_kgcm: 35, kutle_g: 60, fiyat_tl: 1204, voltaj_v: 7.4, notlar: 'Robocombo (6V: 32, 7.4V: 35 kg.cm)' },
+      { motor_id: 'SRV45', motor_adi: 'DSSERVO DS3240 Pro', tork_kgcm: 45, kutle_g: 65, fiyat_tl: 1040, voltaj_v: 6.8, notlar: 'F1Depo (5V: 36, 6.8V: 45 kg.cm)' },
+      { motor_id: 'SRV60', motor_adi: 'DSSERVO DS5160 HV', tork_kgcm: 60, kutle_g: 162, fiyat_tl: 2496, voltaj_v: 7.4, notlar: 'Motorobit (6V: 58, 7.4V: 65 kg.cm)' }
     ];
 
     const FALLBACK_DATA = {
@@ -830,31 +830,30 @@
         { parametre_id: 'arac_boy', parametre_adi: 'Chassis Length', deger: 30, birim: 'cm', kategori: 'Chassis', aciklama: 'RC-scale vehicle body length' },
         { parametre_id: 'arac_yukseklik', parametre_adi: 'Chassis Mount Height', deger: 12, birim: 'cm', kategori: 'Chassis', aciklama: 'Arm base height above ground (Sample)' },
         { parametre_id: 'kol_dof', parametre_adi: 'Degrees of Freedom (DOF)', deger: 4, birim: 'axes', kategori: 'Arm', aciklama: 'Base + Shoulder + Elbow + Wrist (excl. Gripper)' },
-        { parametre_id: 'hedef_yuk', parametre_adi: 'Target Payload Capacity', deger: 250, birim: 'g', kategori: 'Arm', aciklama: 'Maximum payload carried by end-effector (Sample)' },
-        { parametre_id: 'guvenlik_katsayisi', parametre_adi: 'Torque Safety Factor', deger: 1.5, birim: 'factor', kategori: 'Analysis', aciklama: 'Static safety multiplier for motor sizing' },
-        { parametre_id: 'sistem_voltaj', parametre_adi: 'System Supply Voltage', deger: 6, birim: 'V', kategori: 'Electronics', aciklama: 'Regulated servo power rail (Sample)' }
+        { parametre_id: 'hedef_yuk', parametre_adi: 'Target Payload Capacity', deger: 500, birim: 'g', kategori: 'Arm', aciklama: 'Tested with 500 g payload + ~50 g hook/micro-servo margin' },
+        { parametre_id: 'guvenlik_katsayisi', parametre_adi: 'Torque Safety Factor', deger: 2.0, birim: 'factor', kategori: 'Analysis', aciklama: 'Static safety multiplier for motor sizing' },
+        { parametre_id: 'sistem_voltaj', parametre_adi: 'System Supply Voltage', deger: 6.0, birim: 'V', kategori: 'Electronics', aciklama: '6.0V-6.2V, min 8A regulated rail for MG996R safety' }
       ],
       kinematik_dh: [
         { eklem_no: 1, eklem_adi: 'Base', tip: 'Revolute', a_mm: 0, alpha_deg: 90, d_mm: 60, theta_min_deg: -90, theta_max_deg: 90, theta_varsayilan_deg: 0, uzuv_kutle_g: 40, motor_kutle_g: 55 },
-        { eklem_no: 2, eklem_adi: 'Shoulder', tip: 'Revolute', a_mm: 120, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 180, theta_varsayilan_deg: 45, uzuv_kutle_g: 65, motor_kutle_g: 60 },
-        { eklem_no: 3, eklem_adi: 'Elbow', tip: 'Revolute', a_mm: 110, alpha_deg: 0, d_mm: 0, theta_min_deg: -135, theta_max_deg: 135, theta_varsayilan_deg: -45, uzuv_kutle_g: 55, motor_kutle_g: 55 },
-        { eklem_no: 4, eklem_adi: 'Wrist', tip: 'Revolute', a_mm: 60, alpha_deg: 0, d_mm: 0, theta_min_deg: -90, theta_max_deg: 90, theta_varsayilan_deg: 0, uzuv_kutle_g: 35, motor_kutle_g: 20 },
-        { eklem_no: 5, eklem_adi: 'Gripper', tip: 'End-Effector', a_mm: 50, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 90, theta_varsayilan_deg: 30, uzuv_kutle_g: 45, motor_kutle_g: 15 }
+        { eklem_no: 2, eklem_adi: 'Shoulder', tip: 'Revolute', a_mm: 120, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 180, theta_varsayilan_deg: 45, uzuv_kutle_g: 90, motor_kutle_g: 65 },
+        { eklem_no: 3, eklem_adi: 'Elbow', tip: 'Revolute', a_mm: 100, alpha_deg: 0, d_mm: 0, theta_min_deg: -135, theta_max_deg: 135, theta_varsayilan_deg: -45, uzuv_kutle_g: 75, motor_kutle_g: 65 },
+        { eklem_no: 4, eklem_adi: 'Wrist', tip: 'Revolute', a_mm: 60, alpha_deg: 0, d_mm: 0, theta_min_deg: -90, theta_max_deg: 90, theta_varsayilan_deg: 0, uzuv_kutle_g: 45, motor_kutle_g: 55 },
+        { eklem_no: 5, eklem_adi: 'Gripper (Fixed Hook + Latch)', tip: 'End-Effector', a_mm: 0, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 90, theta_varsayilan_deg: 30, uzuv_kutle_g: 0, motor_kutle_g: 15 }
       ],
       tork_hesabi: [
-        { eklem_no: 2, eklem_adi: 'Shoulder', kol_uzunluk_cm: 34.0, toplam_etkin_kutle_kg: 0.35, hesaplanan_tork_kgcm: 11.90, guvenlikli_tork_kgcm: 17.85, secilen_motor: 'DS3218 (Sample)', motor_tork_kgcm: 20.0, durum: 'PASS' },
-        { eklem_no: 3, eklem_adi: 'Elbow', kol_uzunluk_cm: 22.0, toplam_etkin_kutle_kg: 0.25, hesaplanan_tork_kgcm: 5.50, guvenlikli_tork_kgcm: 8.25, secilen_motor: 'DS3218 (Sample)', motor_tork_kgcm: 20.0, durum: 'PASS' },
-        { eklem_no: 4, eklem_adi: 'Wrist', kol_uzunluk_cm: 11.0, toplam_etkin_kutle_kg: 0.18, hesaplanan_tork_kgcm: 1.98, guvenlikli_tork_kgcm: 2.97, secilen_motor: 'MG996R (Sample)', motor_tork_kgcm: 10.0, durum: 'PASS' },
-        { eklem_no: 1, eklem_adi: 'Base', kol_uzunluk_cm: 15.0, toplam_etkin_kutle_kg: 0.20, hesaplanan_tork_kgcm: 3.00, guvenlikli_tork_kgcm: 4.50, secilen_motor: 'MG996R (Sample)', motor_tork_kgcm: 10.0, durum: 'PASS' }
+        { eklem_no: 2, eklem_adi: 'Shoulder', kol_uzunluk_cm: 28.0, toplam_etkin_kutle_kg: 0.70, hesaplanan_tork_kgcm: 19.60, guvenlikli_tork_kgcm: 39.20, secilen_motor: 'DSSERVO DS3240 Pro', motor_tork_kgcm: 45.0, durum: 'PASS' },
+        { eklem_no: 3, eklem_adi: 'Elbow', kol_uzunluk_cm: 16.0, toplam_etkin_kutle_kg: 0.61, hesaplanan_tork_kgcm: 9.76, guvenlikli_tork_kgcm: 19.52, secilen_motor: 'DSSERVO DS3240 Pro', motor_tork_kgcm: 45.0, durum: 'PASS' },
+        { eklem_no: 4, eklem_adi: 'Wrist', kol_uzunluk_cm: 6.0, toplam_etkin_kutle_kg: 0.55, hesaplanan_tork_kgcm: 3.30, guvenlikli_tork_kgcm: 6.60, secilen_motor: 'Tower Pro MG996R', motor_tork_kgcm: 10.0, durum: 'PASS' },
+        { eklem_no: 1, eklem_adi: 'Base', kol_uzunluk_cm: 15.0, toplam_etkin_kutle_kg: 0.25, hesaplanan_tork_kgcm: 3.75, guvenlikli_tork_kgcm: 7.50, secilen_motor: 'Tower Pro MG996R', motor_tork_kgcm: 10.0, durum: 'PASS' }
       ],
       bom_malzemeler: [
-        { parca_id: 'M01', parca_adi: 'DS3218 20kg Digital Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 450, toplam_fiyat_tl: 900, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/ds3218', notlar: 'For Shoulder & Elbow (Sample)' },
-        { parca_id: 'M02', parca_adi: 'MG996R Metal Gear Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 180, toplam_fiyat_tl: 360, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/mg996r', notlar: 'For Base & Wrist (Sample)' },
-        { parca_id: 'M03', parca_adi: 'MG90S Micro Metal Servo', kategori: 'Motor', adet: 1, birim_fiyat_tl: 95, toplam_fiyat_tl: 95, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/mg90s', notlar: 'For Gripper (Sample)' },
-        { parca_id: 'E01', parca_adi: 'ESP32 Development Board', kategori: 'Electronics', adet: 1, birim_fiyat_tl: 260, toplam_fiyat_tl: 260, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/esp32', notlar: 'Serial/Wi-Fi control (Sample)' },
-        { parca_id: 'E02', parca_adi: 'PCA9685 16-Ch PWM Driver', kategori: 'Electronics', adet: 1, birim_fiyat_tl: 140, toplam_fiyat_tl: 140, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/pca9685', notlar: 'Multi-servo PWM controller (Sample)' },
-        { parca_id: 'E03', parca_adi: '6V 5A UBEC Voltage Regulator', kategori: 'Power', adet: 1, birim_fiyat_tl: 220, toplam_fiyat_tl: 220, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/ubec', notlar: 'External current supply for servos (Sample)' },
-        { parca_id: 'K01', parca_adi: 'PLA+ Filament (3D Printing)', kategori: 'Mechanics', adet: 1, birim_fiyat_tl: 550, toplam_fiyat_tl: 550, durum: 'Planned', tedarik_linki: 'https://ornek-link.com/pla', notlar: 'Links and mounting brackets (Sample)' }
+        { parca_id: 'M01', parca_adi: 'DS3240 Pro 45kg Digital Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 1040, toplam_fiyat_tl: 2080, durum: 'Planned', tedarik_linki: '', notlar: 'For Shoulder & Elbow (F1Depo)' },
+        { parca_id: 'M02', parca_adi: 'Tower Pro MG996R Metal Gear Servo', kategori: 'Motor', adet: 2, birim_fiyat_tl: 239, toplam_fiyat_tl: 478, durum: 'Planned', tedarik_linki: '', notlar: 'For Base & Wrist (Robotistan)' },
+        { parca_id: 'M03', parca_adi: 'MG90S Micro Metal Servo', kategori: 'Motor', adet: 1, birim_fiyat_tl: 100, toplam_fiyat_tl: 100, durum: 'Planned', tedarik_linki: '', notlar: 'Hook upper safety latch / light gripper' },
+        { parca_id: 'E01', parca_adi: 'Arduino Uno + Wiring/Terminals', kategori: 'Electronics', adet: 1, birim_fiyat_tl: 350, toplam_fiyat_tl: 350, durum: 'Planned', tedarik_linki: '', notlar: 'Starter controller & power distribution' },
+        { parca_id: 'E02', parca_adi: 'External DC Power Supply (6V 8-10A)', kategori: 'Power', adet: 1, birim_fiyat_tl: 0, toplam_fiyat_tl: 0, durum: 'Borrowed', tedarik_linki: '', notlar: 'Borrowed from student club (Temporary)' },
+        { parca_id: 'K01', parca_adi: 'PLA+ Filament (3D Printing)', kategori: 'Mechanics', adet: 1, birim_fiyat_tl: 550, toplam_fiyat_tl: 550, durum: 'Planned', tedarik_linki: '', notlar: 'Links, U-brackets & fixed lower hook' }
       ],
       motor_katalogu: JSON.parse(JSON.stringify(DEFAULT_MOTOR_CATALOG))
     };
@@ -887,10 +886,10 @@
         dof: 4,
         mount: 'joint', // 'joint' | 'base'
         L1: 120,
-        L2: 110,
-        L3: 110,
+        L2: 100,
+        L3: 60,
         motorShoulderId: 'SRV45',
-        motorElbowId: 'SRV25',
+        motorElbowId: 'SRV45',
         motorWristId: 'SRV10',
         gripperMotorG: 15,
         catalog: JSON.parse(JSON.stringify(DEFAULT_MOTOR_CATALOG)),
@@ -947,6 +946,13 @@
         return Number.isNaN(n) ? fallback : n;
       }
       return fallback;
+    }
+
+    function parseVoltage(v, fallback = 6.0) {
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v.trim())) return fallback;
+      const n = parseNum(v, fallback);
+      if (Number.isNaN(n) || n <= 0 || n > 48) return fallback;
+      return Math.round(n * 10) / 10;
     }
 
     function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
@@ -1019,7 +1025,7 @@
             tork_kgcm: parseNum(m.tork_kgcm, 10),
             kutle_g: parseNum(m.kutle_g, 55),
             fiyat_tl: parseNum(m.fiyat_tl, 200),
-            voltaj_v: parseNum(m.voltaj_v, 6),
+            voltaj_v: parseVoltage(m.voltaj_v, 6.0),
             notlar: m.notlar || ''
           }));
         }
@@ -1581,13 +1587,94 @@
       }
     }
 
+    function robotDirToScene(vx, vy, vz) {
+      return new THREE.Vector3(vx, vz, -vy).normalize();
+    }
+
+    function createRevoluteJointMesh(centerScene, axisScene, radius, length, bodyMat, capMat, pinMat) {
+      const grp = new THREE.Group();
+      grp.position.copy(centerScene);
+      grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axisScene.clone().normalize());
+
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 24), bodyMat);
+      grp.add(body);
+
+      const capOffset = length / 2;
+      [-capOffset, capOffset].forEach(yOff => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.1, radius * 1.1, 0.04, 24), capMat);
+        cap.position.y = yOff;
+        grp.add(cap);
+      });
+
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, length + 0.07, 16), pinMat);
+      grp.add(pin);
+
+      return grp;
+    }
+
+    function createHookJawGripper(tipScene, T_final, openingDeg) {
+      const e = T_final.elements;
+      const fwd = robotDirToScene(e[0], e[1], e[2]);
+      const up = robotDirToScene(e[4], e[5], e[6]);
+      const side = new THREE.Vector3().crossVectors(fwd, up).normalize();
+      const orthoUp = new THREE.Vector3().crossVectors(side, fwd).normalize();
+
+      const basis = new THREE.Matrix4().makeBasis(fwd, orthoUp, side);
+      const gripperGrp = new THREE.Group();
+      gripperGrp.position.copy(tipScene);
+      gripperGrp.quaternion.setFromRotationMatrix(basis);
+
+      const bracketMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+      const hookMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.28 });
+      const upperJawMat = new THREE.MeshStandardMaterial({ color: 0xfb923c, metalness: 0.5, roughness: 0.3 });
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 });
+
+      // Wrist mount bracket
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.16), bracketMat);
+      bracket.position.set(-0.02, 0, 0);
+      gripperGrp.add(bracket);
+
+      // Fixed Lower Hook (shank + upward hook lip for ring/handle lifting)
+      const lowerShank = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.055, 0.11), hookMat);
+      lowerShank.position.set(0.18, -0.075, 0);
+      gripperGrp.add(lowerShank);
+
+      const hookLip = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.14, 0.11), hookMat);
+      hookLip.position.set(0.335, -0.015, 0);
+      gripperGrp.add(hookLip);
+
+      // Hinge pin for pivoting upper jaw
+      const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.19, 14), pinMat);
+      hingePin.rotation.x = Math.PI / 2;
+      hingePin.position.set(0.04, 0.07, 0);
+      gripperGrp.add(hingePin);
+
+      // Pivoting Upper Jaw / Safety Latch (rotates around local +Z = side axis)
+      const upperPivot = new THREE.Group();
+      upperPivot.position.set(0.04, 0.07, 0);
+      upperPivot.rotation.z = THREE.MathUtils.degToRad(clamp(openingDeg, 0, 90));
+
+      const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.048, 0.095), upperJawMat);
+      upperArm.position.set(0.15, 0, 0);
+      upperPivot.add(upperArm);
+
+      const upperTip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.095, 0.095), upperJawMat);
+      upperTip.position.set(0.285, -0.035, 0);
+      upperPivot.add(upperTip);
+
+      gripperGrp.add(upperPivot);
+      return gripperGrp;
+    }
+
     function updateArm3D() {
       if (!armGroup) return;
       while (armGroup.children.length > 0) armGroup.remove(armGroup.children[0]);
 
       const dh = getActiveDH();
       const mountY = getParam('arac_yukseklik', 12) / 10;
-      const jointMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.65, roughness: 0.22 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.68, roughness: 0.24 });
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.18 });
       const linkColors = [0x64748b, 0x38bdf8, 0x6366f1, 0x22d3ee, 0xf59e0b];
 
       let T = new THREE.Matrix4().identity();
@@ -1599,6 +1686,10 @@
         const angle = state.jointAngles[j.eklem_no] !== undefined ? state.jointAngles[j.eklem_no] : parseNum(j.theta_varsayilan_deg, 0);
         if (isEnd) gripperOpeningDeg = angle;
 
+        // Joint rotation axis is local Z of frame BEFORE applying Ti
+        const ePrev = T.elements;
+        const axisScene = robotDirToScene(ePrev[8], ePrev[9], ePrev[10]);
+
         const thetaForDH = isEnd ? 0 : angle;
         const Ti = makeDHMatrix(thetaForDH, parseNum(j.d_mm, 0), parseNum(j.a_mm, 0), parseNum(j.alpha_deg, 0));
         T = new THREE.Matrix4().multiplyMatrices(T, Ti);
@@ -1608,9 +1699,12 @@
         const pPrev = robotToScene(originsRobot[idx]);
         const pCurr = robotToScene(pos);
 
-        const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(isEnd ? 0.10 : 0.15, 20, 20), jointMat);
-        jointSphere.position.copy(pPrev);
-        armGroup.add(jointSphere);
+        // Draw Revolute Joint Cylinder aligned with exact rotation axis (skip redundant end-effector origin)
+        if (!isEnd) {
+          const jRadius = idx === 0 ? 0.18 : Math.max(0.11, 0.16 - idx * 0.015);
+          const jLen = idx === 0 ? 0.24 : Math.max(0.24, 0.34 - idx * 0.03);
+          armGroup.add(createRevoluteJointMesh(pPrev, axisScene, jRadius, jLen, jointMat, capMat, pinMat));
+        }
 
         const mat = new THREE.MeshStandardMaterial({ color: linkColors[idx % linkColors.length], metalness: 0.58, roughness: 0.28 });
         const cyl = createLinkCylinder(pPrev, pCurr, isEnd ? 0.055 : Math.max(0.065, 0.11 - idx * 0.012), mat);
@@ -1619,25 +1713,11 @@
 
       const tipRobot = originsRobot[originsRobot.length - 1];
       const tipScene = robotToScene(tipRobot);
-      const prevScene = robotToScene(originsRobot[Math.max(0, originsRobot.length - 2)]);
-      const forwardDir = new THREE.Vector3().subVectors(tipScene, prevScene);
-      if (forwardDir.lengthSq() < 1e-6) forwardDir.set(1, 0, 0);
-      forwardDir.normalize();
 
-      const sideDir = new THREE.Vector3().crossVectors(forwardDir, new THREE.Vector3(0, 1, 0));
-      if (sideDir.lengthSq() < 1e-4) sideDir.set(0, 0, 1);
-      sideDir.normalize();
+      // Wrist-frame-locked Fixed Lower Hook + Pivoting Upper Jaw Gripper
+      armGroup.add(createHookJawGripper(tipScene, T, gripperOpeningDeg));
 
-      const jawSpread = 0.06 + (gripperOpeningDeg / 90) * 0.18;
-      const jawMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.32 });
-      [-1, 1].forEach(sign => {
-        const jawStart = tipScene.clone().addScaledVector(forwardDir, -0.18).addScaledVector(sideDir, sign * jawSpread);
-        const jawEnd = tipScene.clone().addScaledVector(forwardDir, 0.14).addScaledVector(sideDir, sign * (jawSpread * 0.72));
-        const jaw = createLinkCylinder(jawStart, jawEnd, 0.028, jawMat);
-        if (jaw) armGroup.add(jaw);
-      });
-
-      const tipMarker = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+      const tipMarker = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 14), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
       tipMarker.position.copy(tipScene);
       armGroup.add(tipMarker);
 
@@ -2181,7 +2261,7 @@
           <td class="px-4 py-2.5 text-right">
             <input type="number" data-cat-price="${idx}" min="10" max="20000" step="10" value="${m.fiyat_tl}" class="cat-price-inp w-24 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-right font-mono text-xs text-amber-300" />
           </td>
-          <td class="px-4 py-2.5 text-right font-mono text-slate-400">${m.voltaj_v} V</td>
+          <td class="px-4 py-2.5 text-right font-mono text-slate-400">${parseVoltage(m.voltaj_v, 6.0).toFixed(1)} V</td>
         </tr>
       `).join('');
 
